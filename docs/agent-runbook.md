@@ -245,10 +245,9 @@ Pages deployment `5806728203` at
 `https://sjmeehan9.github.io/tycoon/`. That identity is dependency evidence,
 not a verdict for Phase 8.
 
-After every fingerprint-included source, test, configuration, and contract
-document is stable, record the unscoped global fingerprint with
-`python3 scripts/worktree-fingerprint.py` and run this exact Tier 3 sequence
-once against it:
+Once every source, test, configuration, and contract change is committed, record
+that commit (`git rev-parse HEAD`) and run this exact Tier 3 sequence once
+against it:
 
 ```bash
 pnpm install --frozen-lockfile
@@ -261,7 +260,7 @@ pnpm test:e2e
 `docs/phase-8-test-report.md` maps every Phase 8 target and every enduring
 Phase 1–7 journey to that immutable candidate. Lighthouse, dependency/license,
 title-hash, and static/runtime-network checks are supplemental named-target
-commands on the same fingerprint; they do not replace Tier 3.
+commands on the same commit; they do not replace Tier 3.
 
 A local PASS authorizes neither merge nor publication. The repository owner
 decides the exact merge first and Pages publication separately afterward.

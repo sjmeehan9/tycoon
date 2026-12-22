@@ -1,20 +1,31 @@
-# Tycoon
+# Laneway Tycoon
 
-Bootstrapped from `project-template`. Read these before doing anything stack-specific:
+Created from `project-template`. This file is the entry point for every coding assistant; Claude Code reads it through `CLAUDE.md`.
 
-- **`docs/project-profile.md`** — the stack contract: platform, validation sequence, test frameworks, UI/E2E harness, project layout, run instructions, git workflow, human tasks, budgets. Agents trust this file over their own assumptions.
-- **`.github/instructions/copilot.instructions.md`** — coding standards (per-stack sections; the profile says which applies).
-- **`supporting-files/AGENT_FLOWS.md`** — how the agent pipeline fits together.
+## Read first
 
-House rules:
+- **`docs/project-profile.md`** — the stack contract: platform, the targeted, component and phase validation tiers, test frameworks and the UI/E2E harness, shared resources, project layout, run instructions, git workflow, human tasks and delivery posture. Trust it over your own assumptions, and take every build, test and validation command from it.
+- **`.github/instructions/copilot.instructions.md`** — coding standards. The profile says which stack sections apply.
+- **`docs/state.md`** — where delivery stands and what happens next.
 
-- Agent definitions (`.codex/agents/*.toml`, `.claude/agents/`, `.github/agents/`) and skills (`.agents/skills/`, `.claude/skills/`) are **generated** — edit `agents-src/` / `skills-src/` and run `python3 scripts/build-agents.py`. CI fails on drift.
-- No agent pins a model — everything inherits the session model.
-- All agents communicate via the structured Agent Report format defined in their definitions.
-- `main` is protected; follow the git workflow contract in the project profile.
+## How work is delivered
 
-Codex specifics:
+Delivery runs through one skill, `build-with-agent-team`, with the stages `planning`, `refinement`, `implementation <phase>` and `full`. Its coordinator delegates to the specialist agents in this repository; `supporting-files/AGENT_FLOWS.md` shows the whole flow.
 
-- Trust this repo on your first `codex` run — `.codex/config.toml` (sandbox, approvals, MCP servers) and `.codex/agents/` only load in trusted projects.
-- The delivery pipelines are the skills in `.agents/skills/` (`build-with-agent-team`, `validate-with-waitlist`) — invoke via `/skills` or by asking for them.
-- Subagent fan-out is capped by `[agents] max_threads` in `.codex/config.toml`; `/agent` switches between spawned agent threads.
+- **This project runs a lean team, by the owner's decision:** only `technical-business-analyst` and `implement` are started, Implement runs every validation tier, and the coordinator accepts each component. `docs/project-profile.md` § Delivery mode has the rules, and it governs over the skill and the agent definitions.
+- Project documents live in `docs/`: plans at the top level, one folder per phase under `docs/phases/` from the next phase on, and the running records `state.md`, `decisions.md`, `deferred.md` and `knowledge.md`, each opened when it is first needed. `docs/agent-runbook.md` holds the working notes on the engine, the scenes and the tests. The documents of Phases 1 to 8 and `docs/archive/` are history: they name roles, lanes and fingerprints that are gone, so open them only for a specific question.
+- Agents read what their assignment names rather than everything that exists, and report in the Agent Report format their definitions carry.
+
+## House rules
+
+- `main` is protected. Follow the git workflow contract in the profile, and merge to `main` only with the owner's approval.
+- Agents inherit the session's model; none pins one.
+- Agent definitions (`.claude/agents/`, `.github/agents/`, `.codex/agents/`) and the skill (`.claude/skills/`, `.github/skills/`, `.agents/skills/`) are generated from `agents-src/` and `skills-src/` and arrive by template sync. Change them in `project-template`: a local edit is overwritten by the next sync, and CI (`agents-drift-check`) fails on drift.
+- Durable facts about this codebase go in `docs/knowledge.md`. A fact that changes how a command runs goes in the profile.
+- `supporting-files/TOOLING.md` lists the scripts and workflows this repository carries from the template and what they need: git, bash and python3 on every stack.
+
+## Per assistant
+
+- **Claude Code:** start the pipeline with `/build-with-agent-team <stage>`.
+- **OpenAI Codex:** trust this repository on the first `codex` run, or `.codex/config.toml` and `.codex/agents/` will not load. Start the pipeline from `/skills`, or ask for `build-with-agent-team`.
+- **GitHub Copilot:** the skill loads from `.github/skills/` and the agents from `.github/agents/`. Ask for the `build-with-agent-team` skill, or pick an agent directly.

@@ -25,8 +25,8 @@ runtime external service is part of the release.
 ## 1. Reproduce the local candidate
 
 Use Node.js 22.12 or newer and pnpm 10. The final Phase 8 evidence uses Node.js
-24.18.0 and the frozen lockfile. Stabilize every fingerprint-included path,
-record the unscoped global fingerprint, and run the exact Tier 3 sequence once:
+24.18.0 and the frozen lockfile. Commit every change, record that commit, and
+run the exact Tier 3 sequence once:
 
 ```bash
 pnpm install --frozen-lockfile
@@ -100,15 +100,14 @@ remain free of high or critical advisories, all production licenses must remain
 approved, and source plus built-output inspection must find no remote runtime
 asset, API, telemetry, or analytics request.
 
-These are supplemental named-target checks on the same frozen global
-fingerprint. Record their exact commands, durations, and outputs in
+These are supplemental named-target checks on the same commit. Record their exact commands, durations, and outputs in
 `docs/phase-8-test-report.md`; never infer them from Component 8.8's historical
 component gate alone.
 
 ## 3. Human merge gate
 
-After Component 8.9 records a cumulative Phase 8 PASS for one frozen global
-fingerprint, the repository owner may approve or reject the merge. On approval:
+After Component 8.9 records a cumulative Phase 8 PASS for one commit, the
+repository owner may approve or reject the merge. On approval:
 
 1. push the validated Phase 8 branch without force;
 2. open a pull request into `main`;
