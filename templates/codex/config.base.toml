@@ -11,6 +11,7 @@ approval_policy = "on-request"
 network_access = true
 
 [agents]
-# Flat coordinator model: the Lead Coordinator (skill) is the root thread; subagent
-# fan-out is capped here. Raise if a phase genuinely needs more parallel teammates.
-max_threads = 6
+# The build-with-agent-team coordinator runs in the primary thread and delegates to the agents
+# in .codex/agents/. This caps how many of them may be open at once (the skill itself runs at
+# most four). Raise it only if planning or refinement genuinely needs more in parallel.
+max_concurrent_threads_per_session = 4

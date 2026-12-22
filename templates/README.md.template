@@ -7,14 +7,17 @@ Created from [project-template](https://github.com/sjmeehan9/project-template) a
 ## Start here
 
 - **`docs/project-profile.md`** — the stack contract every agent reads first: platform, validation tiers, test frameworks, run instructions, git workflow, human tasks, delivery posture. Keep it current.
-- **`CLAUDE.md` / `AGENTS.md`** — session entry points for Claude Code and Codex.
-- **`docs/`** — the documents the delivery pipelines produce and consume: requirements, brief, solution design, phase plan, component breakdowns, component overviews, test reports, team state.
-- **`supporting-files/AGENT_FLOWS.md`** — how the agent pipeline fits together.
+- **`AGENTS.md`** — the entry point for Claude Code, Codex and Copilot (`CLAUDE.md` imports it).
+- **`docs/`** — the project's documents: requirements, brief, design, solution design and phase plan; one folder per phase under `docs/phases/`; and the running records `state.md`, `decisions.md`, `deferred.md` and `knowledge.md`.
+- **`supporting-files/AGENT_FLOWS.md`** — how the delivery pipeline fits together.
+- **`supporting-files/TOOLING.md`** — every script, workflow and tool configuration this repository carries from the template, where it runs and what it needs.
 
-## Delivery pipelines
+## Delivery
 
-`validate-with-waitlist`, `build-with-agent-team-light`, and `build-with-agent-team` are installed as skills (`.claude/skills/`, `.agents/skills/`). Every run has a persistent Steward.
+One skill, `build-with-agent-team`, runs the project: `planning`, `refinement`, then `implementation <phase>` for each phase. It is installed for all three assistants (`.claude/skills/`, `.github/skills/`, `.agents/skills/`).
 
 ## Template updates
 
-Agent definitions, skills, doctrine and tooling arrive through the weekly `template-sync` pull request (it needs the `TEMPLATE_SYNC_PAT` secret). Change them in `project-template`, not here: local edits to synced files are overwritten by the next sync. Files listed in `.templatesyncignore` (this README, `CLAUDE.md`, `AGENTS.md`, `docs/`, application source, stack manifests) are project-owned and never touched by the sync.
+Agent definitions, the skill, shared doctrine and tooling arrive through the weekly `template-sync` pull request, which needs the `TEMPLATE_SYNC_PAT` secret. Change them in `project-template`, not here: local edits to synced files are overwritten by the next sync. Files listed in `.templatesyncignore` (this README, `AGENTS.md`, `CLAUDE.md`, `docs/`, application source, stack manifests) are project-owned and never touched by the sync.
+
+A sync pull request also deletes what the template has retired. If its drift check reports a `RETIRED` path, a script of this project still calls it: `scripts/template-cleanup.sh` names the caller.

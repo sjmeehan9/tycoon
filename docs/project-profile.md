@@ -14,38 +14,30 @@ the product source of truth.
 
 ## Validation tiers
 
-The user-approved lean-team override applies to every tier: the sole `implement`
-agent owns targeted checks, component gates, defect correction, the cumulative
-phase gate, and its reports. The coordinator verifies scope, fingerprints,
-evidence, and Git serialization; no Test, Review, Debug, or Phase Docs agent is
-introduced.
-
-Use the smallest tier that proves the current state. A role handoff is not a
-reason to repeat passing evidence. Every component gate records its exact
-commands, duration, result, and a scoped fingerprint formed by appending its
-explicit source, test, and configuration paths after
-`python3 scripts/worktree-fingerprint.py --`. The phase gate records the
-unscoped fingerprint. Evidence is reusable only while that scope is unchanged.
+Implement owns all three tiers here (§ Delivery mode). A tier that passed is not
+run again for an unchanged commit. Every recorded run states the exact commands,
+the result, the duration, the number of tests executed against the number
+requested, and the commit it ran on. Evidence stays valid while nothing outside
+`docs/` has changed since that commit. Raw evidence (logs, reports, screenshots)
+lives under the gitignored `.evidence/phase-N/`.
 
 ### Tier 1 — Targeted inner loop
 
-The Implement agent runs the focused unit, component, or Playwright files named
-by the approved component specification while coding. When there is no narrower
-safe command, use this executable fallback:
+Run while building, and green before a component is committed: the focused unit,
+component, or Playwright files the component's spec names. When there is no
+narrower safe command, use this executable fallback:
 
 ```bash
 pnpm build
 pnpm lint
 ```
 
-Targeted evidence is rapid feedback, not a runtime component's completion gate.
-An isolated setup or documentation component may use it as its completion gate
-only when its approved specification says so explicitly.
+An isolated setup or documentation component may use this tier as its completion
+gate, only when its approved spec says so explicitly.
 
 ### Tier 2 — Component gate
 
-The Implement agent runs this tier exactly once for the component's final
-fingerprint. The component specification may replace the two retained smoke
+Run once on the component's commit. The spec may replace the two retained smoke
 journeys with exact, narrower Playwright files that exercise the changed runtime
 path, but it may not omit a real-browser path for UI, persistence, PWA, WebGL,
 or responsive-layout work.
@@ -61,7 +53,7 @@ pnpm exec playwright test tests/e2e/cart-day.spec.ts tests/e2e/accessibility.spe
 
 The final component of every phase runs the complete cumulative sequence and all
 named phase-plan Validation Targets. "Phase PASS" means exactly this tier plus
-those targets passed for the recorded global fingerprint:
+those targets passed for the recorded commit:
 
 ```bash
 pnpm install --frozen-lockfile
@@ -71,22 +63,11 @@ pnpm test
 pnpm test:e2e
 ```
 
-Implementation authoring, browser/preview use, port `4173`, the Git index,
-commits, and pushes are serialized. One Implement engagement delivers one
-component through its gate and commit before the next component begins. A clear
-failure returns once to the same engagement for correction; repeated,
-ambiguous, flaky, cross-component, data-corruption, or architecture/spec
-failures are escalated to the coordinator and user rather than routed to a
-forbidden agent role.
+### Shared resources
 
-For lifecycle tracking, every non-final component uses `fast (lean override)`:
-the plan still records every standard Test/Review trigger it matches, but the
-user's explicit team restriction routes its Tier 2 gate, self-review, fixes, and
-commit to Implement. The final component uses `phase-gate (lean override)`:
-Implement owns Tier 3, the phase report, self-review, and commit while the
-coordinator independently audits the evidence. The unavailable `test`,
-`review`, and `full` routes must not be assigned in this repository unless the
-user later changes the team restriction.
+- Components are built one at a time on the phase branch.
+- Browsers, the preview server and port `4173` are used by one agent at a time:
+  before starting one, check that nothing else holds it.
 
 ## Test frameworks
 
@@ -115,7 +96,8 @@ pnpm-lock.yaml     reproducible dependency resolution
 src/               application, simulation engine, UI, and content
 public/            PWA metadata and bundled visual/audio assets
 tests/             Vitest and Playwright tests
-docs/              planning, implementation context, and validation reports
+docs/              plans, one folder per phase from the next one on, records, and history
+.evidence/         raw validation evidence (gitignored)
 ```
 
 The obsolete bootstrap-only `pyproject.toml` is removed when the TypeScript
@@ -141,9 +123,11 @@ No `.env.local` is required for the game. Never add secrets to the repository.
 - Use one branch per additive phase: `phase-X` (Phase 7 onward for this
   initiative).
 - Components are committed to their phase branch with messages in the form
-  `feat(phase-X): Component X.Y — <name>`.
-- A phase may merge only after its validation targets pass, a
-  `docs/phase-X-test-report.md` records PASS, and the human approves the merge.
+  `feat(phase-X): Component X.Y — <name>`. A repair is a further
+  `fix(phase-X): …` commit, and records are `docs(phase-X): …` commits.
+- A phase may merge only after its validation targets pass,
+  `docs/phases/phase-X/review.md` records PASS, and the human approves the merge.
+  Merging to `main` publishes the site: the Pages workflow deploys every push.
 - Each later phase may branch from the preceding phase's validated PASS head so
   implementation can continue before the preceding human-approved merge.
 - Production publication and repository visibility changes require the final
@@ -191,17 +175,56 @@ No `.env.local` is required for the game. Never add secrets to the repository.
   during Component 7.2 Technical Validation.
 - Target Vite's modern-browser baseline, including Safari 16.4 or newer.
 
+## Harness and toolchain facts
+
+Written by the coordinator in the component's documentation commit whenever a
+report records a discovery that changes how a command runs. One line each: date,
+fact, source.
+
+- 2026-08-08 · On a Mac, Chromium can't launch inside a restricted process
+  sandbox, so the Playwright suites run outside it · source:
+  `docs/phase-7-test-report.md`, `docs/agent-runbook.md`.
+- 2026-08-09 · GitHub's runners draw WebGL with the Subzero software renderer.
+  The Pages workflow sets `TYCOON_RENDERER_GATE_MODE: software-observation-subzero`,
+  so its frame rates are observations; the calibrated 55 FPS gate is the local
+  run · source: `.github/workflows/deploy-pages.yml`, `docs/phase-8-test-report.md`.
+
+## Delivery mode — the lean team
+
+The owner's decision of 18 July 2026, reconfirmed on 8 August 2026. It governs
+over the `build-with-agent-team` skill and the agent definitions until the owner
+changes it.
+
+- **Two roles only:** `technical-business-analyst` and `implement`. No other
+  agent role is started, Review included.
+- **The Technical Business Analyst** owns the phase plan.
+- **The coordinator** writes each phase's spec from the approved plan, keeps the
+  work on scope and in sequence, and checks every result. It may run a validation
+  itself. It writes no game code.
+- **One Implement engagement delivers each component:** production code, tests, a
+  review of its own work against the spec, corrections, and § Delivery of the
+  component record. It passes Tier 1, commits, and runs Tier 2 on that commit.
+- **The coordinator accepts the component** in § Review of its record: the commit,
+  what it checked, and the verdict. The next component starts after that.
+- **The final component closes the phase.** Implement runs Tier 3 and the
+  Validation Targets and writes `docs/phases/phase-X/review.md` and the phase's
+  documentation. The coordinator audits the report before the owner is asked to
+  merge.
+- **A clear failure goes back once** to the same engagement. A repeated,
+  ambiguous, flaky, cross-component, data-corrupting, architecture or spec
+  failure goes to the owner.
+
+## Delivery posture
+
+Recorded on 2026-12-22 from the README and this profile, for the owner to
+correct.
+
+- **Audience:** public, free · **Monetisation:** none · **Data sensitivity:**
+  none, because saves stay in the player's browser and there are no accounts.
+- **Scrutiny consequence:** the game's truth, saves, accessibility and offline use
+  are held to a high bar. Security, abuse and scale hardening beyond that stay
+  deferred.
+
 ## Standards file
 
 `.github/instructions/copilot.instructions.md` (TypeScript section applies).
-
-## Lean team override
-
-Reconfirmed by the user for the next-level evolution on 8 August 2026: only the
-`technical-business-analyst` and `implement` agent roles may be spawned. The
-coordinator supplies skeleton contracts, performs stewardship, verifies
-outputs, and keeps the sequential delivery on scope. The Technical Business
-Analyst owns the comprehensive additive phase plan. One Implement engagement
-owns all production code, tests, defect correction, self-review, component
-overviews, the three validation tiers, phase reports, and phase documentation;
-no other agent role may be used.

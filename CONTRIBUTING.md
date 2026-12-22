@@ -28,9 +28,8 @@ accounts, analytics, ads, or cloud saves.
   Do not add licensed or streamed third-party media.
 - Keep all runtime requests same-origin and cacheable. Never add telemetry or
   personal-data collection.
-- Agent definitions and skills are generated. Edit `agents-src/` or
-  `skills-src/` and run `python3 scripts/build-agents.py`; never hand-edit their
-  rendered outputs.
+- Agent definitions, the delivery skill, and their scripts come from a separate
+  template and are replaced by its weekly sync. Leave them as they are here.
 
 ## Before opening a pull request
 

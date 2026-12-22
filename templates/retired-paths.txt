@@ -1,0 +1,79 @@
+# Paths project-template used to ship and no longer does.
+#
+# Template sync adds and updates files but never deletes one, so a repository generated before a
+# path was retired still carries it. scripts/template-cleanup.sh deletes every path listed here
+# from a generated repository, and scripts/build-agents.py --check fails while any of them exists.
+#
+# One repo-relative path per line; a directory ends with "/". Blank lines and # comments are ignored.
+# When you delete a file the template ships, add its path here in the same commit.
+
+# Roles and pipelines removed when the build paths merged into one (2026-12)
+agents-src/asset-producer.src.md
+agents-src/copywriter.src.md
+agents-src/debug.src.md
+agents-src/landing-page-builder.src.md
+agents-src/phase-docs.src.md
+agents-src/positioning-brief.src.md
+agents-src/steward.src.md
+agents-src/test.src.md
+skills-src/build-with-agent-team-light.src.md
+skills-src/validate-with-waitlist.src.md
+
+# Shared text those roles used
+agents-src/shared/implementation-assurance.md
+agents-src/shared/memory-section.md
+agents-src/shared/steward-core.md
+agents-src/shared/validation-tiers.md
+agents-src/shared/steward-prompt.md
+agents-src/shared/build-steward-prompt.md
+
+# Their rendered files
+.claude/agents/asset-producer.md
+.claude/agents/copywriter.md
+.claude/agents/debug.md
+.claude/agents/implement-autonomous.md
+.claude/agents/landing-page-builder.md
+.claude/agents/phase-docs.md
+.claude/agents/positioning-brief.md
+.claude/agents/project-manager-autonomous.md
+.claude/agents/steward.md
+.claude/agents/technical-business-analyst-autonomous.md
+.claude/agents/test.md
+.codex/agents/asset-producer.toml
+.codex/agents/copywriter.toml
+.codex/agents/debug.toml
+.codex/agents/implement-autonomous.toml
+.codex/agents/landing-page-builder.toml
+.codex/agents/phase-docs.toml
+.codex/agents/positioning-brief.toml
+.codex/agents/project-manager-autonomous.toml
+.codex/agents/technical-business-analyst-autonomous.toml
+.codex/agents/test.toml
+.github/agents/AssetProducer.agent.md
+.github/agents/Copywriter.agent.md
+.github/agents/Debug.agent.md
+.github/agents/ImplementationAutonomous.agent.md
+.github/agents/LandingPageBuilder.agent.md
+.github/agents/PhaseDocs.agent.md
+.github/agents/PositioningBrief.agent.md
+.github/agents/ProjectManagerAutonomous.agent.md
+.github/agents/SolutionsArchitectLite.agent.md
+.github/agents/SolutionsArchitectLiteAutonomous.agent.md
+.github/agents/TechnicalBusinessAnalystAutonomous.agent.md
+.github/agents/Test.agent.md
+.claude/skills/build-with-agent-team-light/
+.claude/skills/validate-with-waitlist/
+.agents/skills/build-with-agent-team-light/
+.agents/skills/validate-with-waitlist/
+
+# Evidence fingerprinting and the phrase checker, replaced by commit identity and check-template.py
+scripts/worktree-fingerprint.py
+scripts/test-worktree-fingerprint.py
+scripts/check-assurance-contracts.py
+scripts/test-assurance-contracts.py
+
+# Template-only material that is no longer kept
+templates/template-only.txt
+corporate-copilot-agent-team/
+supporting-files/IMPROVEMENT_PLAN.md
+supporting-files/IMPROVEMENT_PLAN_2026-09.md

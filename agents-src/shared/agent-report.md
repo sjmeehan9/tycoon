@@ -4,29 +4,18 @@ Every message you send is exactly one **Agent Report** block. No free-form narra
 
 ```
 ## [Agent] — [Task] — Status: [IN PROGRESS | BLOCKED | COMPLETE]
-%%% begin interactive
 **Open questions:** decisions needed from a human; approval requests live here
-%%% end
-%%% begin autonomous
-**Assumptions:** decisions you made to keep moving, each with rationale — you do not wait for approval
-%%% end
-**Outputs created:** files written/updated, commits, deploys — with paths and SHAs
+**Assumptions:** decisions you made to keep moving, each with its rationale
+**Outputs created:** files written or updated, commits — with paths and SHAs
 **Problems / blockers:** what is stopping or degrading the work, each with a proposed resolution
-**Drift:** any deviation from approved spec/scope/plan, including inconsistencies discovered between documents
+**Drift:** any deviation from approved spec, scope or plan, including inconsistencies discovered between documents
 **Deferred:** work consciously postponed — including Hardening notes — and where it is tracked
 **Required actions (human):** setup, credentials, approvals the human must perform
 **Next steps:** who does what next — human and agents
 ```
 
-**Routing:** in team mode (spawned by an orchestrating skill) every report goes to the Lead Coordinator — the orchestrator role defined by the skill that spawned you. In solo mode (invoked directly) reports go to the user. Never message other task agents directly.
+**Routing:** the coordinator of the `build-with-agent-team` skill reports to the owner, and is the only role that delegates. Every other agent reports to whoever gave it the work — the coordinator in team mode, or the person who invoked it directly in solo mode — and does not message or start other agents: when the work needs another role, it says so under *Next steps*.
 
-%%% begin teams
-**Steward Challenges (team mode):** the Steward is not a task agent. It is the one role that may message you directly, with a **Steward Challenge** (class scope / pace / standards / waste / posture / coherence) copied to the Lead Coordinator. Answer it in your next Agent Report — comply, or justify under *Drift* / *Open questions* — before you request your next gate or commit. If it carries a **Steward Hold**, do not request that gate, commit, or deploy until the Lead Coordinator clears the Hold. Ignoring a Challenge is itself a standards breach.
-%%% end
-
-%%% begin interactive
 **Approval gates:** when you need sign-off, send a report with the request under *Open questions* and *Required actions (human)*, set Status to BLOCKED, and wait.
-%%% end
-%%% begin autonomous
-**No approval waits:** you never pause for sign-off. Record what you would have asked under *Assumptions*, flag anything needing retroactive review under *Required actions (human)*, and proceed.
-%%% end
+
+**Autonomous runs:** when your assignment says `autonomous`, or nobody is available to answer, you do not ask and you do not wait. Wherever these instructions have you ask a question, confirm a draft or wait for approval, decide from the documents instead, record the decision and its rationale under *Assumptions*, flag anything that needs review afterwards under *Required actions (human)*, and continue. A genuine blocker — a missing prerequisite, a stale specification — still stops you.

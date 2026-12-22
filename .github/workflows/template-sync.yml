@@ -26,3 +26,12 @@ jobs:
           target_gh_token: ${{ secrets.TEMPLATE_SYNC_PAT }}
           pr_title: 'chore(template): sync with project-template'
           pr_labels: template-sync
+          # A newer sync pull request closes the older one it replaces.
+          is_pr_cleanup: true
+          # The sync adds and updates files but never deletes one. This runs before its commit and
+          # deletes what the template has retired, so the pull request is complete on its own.
+          is_allow_hooks: true
+          hooks: |
+            precommit:
+              commands:
+                - bash scripts/template-cleanup.sh --in-place

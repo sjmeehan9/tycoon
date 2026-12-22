@@ -1,23 +1,54 @@
 name: Agents drift check
 # Runs in project-template and in every repository generated from it. Rendered agents and skills
 # are never edited downstream, so drift there means a local edit the next template sync would erase.
+# The paths filters list every file the checks read, so product commits in generated repositories
+# do not spend Actions minutes on them.
 on:
   push:
     branches: [main]
+    paths:
+      - 'agents-src/**'
+      - 'skills-src/**'
+      - '.claude/**'
+      - '.agents/**'
+      - '.codex/**'
+      - '.github/agents/**'
+      - '.github/skills/**'
+      - '.github/instructions/**'
+      - '.github/workflows/**'
+      - 'scripts/**'
+      - 'templates/**'
+      - 'supporting-files/**'
+      - 'README.md'
+      - 'bootstrap.sh'
+      - '.templatesyncignore'
   pull_request:
+    paths:
+      - 'agents-src/**'
+      - 'skills-src/**'
+      - '.claude/**'
+      - '.agents/**'
+      - '.codex/**'
+      - '.github/agents/**'
+      - '.github/skills/**'
+      - '.github/instructions/**'
+      - '.github/workflows/**'
+      - 'scripts/**'
+      - 'templates/**'
+      - 'supporting-files/**'
+      - 'README.md'
+      - 'bootstrap.sh'
+      - '.templatesyncignore'
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Verify rendered agents/skills match agents-src and skills-src
+      - name: Rendered agents and skills match their sources, and no retired file remains
         run: python3 scripts/build-agents.py --check
-      - name: Verify assurance checker repository scoping
-        run: python3 scripts/test-assurance-contracts.py
-      - name: Verify implementation assurance contracts across agent surfaces
-        run: python3 scripts/check-assurance-contracts.py
-      - name: Verify fingerprint identity behavior
-        run: python3 scripts/test-worktree-fingerprint.py
-      - name: Verify the .templatesyncignore seed matches its synced copy (template repo only)
+      - name: The template files are consistent with each other (generated repositories)
+        if: github.repository != 'sjmeehan9/project-template'
+        run: python3 scripts/check-template.py
+      - name: The template files are consistent with each other (project-template, including its own README, tooling inventory and ignore seed)
         if: github.repository == 'sjmeehan9/project-template'
-        run: diff -u templates/templatesyncignore .templatesyncignore
+        run: python3 scripts/check-template.py --template
