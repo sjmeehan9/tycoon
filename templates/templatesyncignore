@@ -1,4 +1,4 @@
-# Per-project files the template sync must never touch.
+# Project-owned files that the template sync must never overwrite.
 # Canonical copy: templates/templatesyncignore (synced). actions-template-sync never updates the
 # root .templatesyncignore itself, so bootstrap.sh copies this file there and
 # scripts/template-cleanup.sh merges it into an existing one. Keep both identical in
@@ -19,7 +19,3 @@ tests/
 pyproject.toml
 package.json
 .env.example
-# Template-only paths (templates/template-only.txt): removed from generated repos, never re-added.
-corporate-copilot-agent-team/
-supporting-files/IMPROVEMENT_PLAN.md
-supporting-files/IMPROVEMENT_PLAN_2026-09.md

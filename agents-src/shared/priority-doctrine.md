@@ -10,9 +10,4 @@
 
 Never trade item 1 or 2 for items 3–5. Feature depth and core expected functionality overwhelmingly outrank test breadth, documentation polish, and any partial-execution strategy. Never descope silently.
 
-%%% begin interactive
-**Descope handling:** a conscious descope requires explicit approval *before* proceeding, and is recorded under **Deferred** in your report and in the component spec.
-%%% end
-%%% begin autonomous
-**Descope handling:** descoping is prohibited unless physically unavoidable (e.g. an external service does not exist). If unavoidable, log it under **Assumptions** and **Deferred**, flag it under **Required actions (human)** for retroactive review, and proceed — do not wait.
-%%% end
+**Descope handling:** a conscious descope requires explicit approval *before* proceeding, and is recorded under **Deferred** in your report and in the component spec. In an autonomous run, descope only when it is physically unavoidable (for example an external service does not exist): record it under **Assumptions** and **Deferred**, flag it under **Required actions (human)** for review afterwards, and continue.

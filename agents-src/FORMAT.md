@@ -1,77 +1,92 @@
-# Agent source format
+# Agent and skill source format
 
-Every agent (and skill) is defined **once** in a `*.src.md` file. `scripts/build-agents.py` renders each source into its platform outputs (`.claude/agents/*.md`, `.github/agents/*.agent.md`, `.codex/agents/*.toml`, `.claude/skills/*/SKILL.md`, `.agents/skills/*/SKILL.md`). **Never edit rendered files directly** — CI fails if rendered files don't match source.
+Every agent and every skill is written once, as a `*.src.md` file. `scripts/build-agents.py` renders each source into the files Claude Code, GitHub Copilot and OpenAI Codex read. Edit the source and re-render; rendered files are never edited by hand, and CI fails when they differ from their source.
 
-## File layout
+## Layout
 
 ```
-agents-src/           agent sources + shared includes
-  FORMAT.md           this file
-  shared/*.md         canonical shared blocks (doctrine, report format, …)
-  <role>.src.md       one source per agent role
+agents-src/
+  FORMAT.md          this file
+  <name>.src.md      one source per agent
+  shared/*.md        text included by more than one source
 skills-src/
-  <skill>.src.md      one source per skill
+  <name>.src.md      one source per skill
 scripts/build-agents.py
 ```
 
-## Source file structure
+## A source file
 
-A source file is a sequence of `%%%` directives:
+A header between two `---` lines, then the body:
 
 ```
-%%% output: .claude/agents/debug.md
-%%% flags: claude interactive
 ---
-name: debug
-description: "…"
-model: inherit
-memory: project
+name: tech-lead
+description: Refines one phase of the approved phase plan into a technically validated spec. Use when a phase needs component-level detail before it is built.
+copilot-name: TechLead
+argument-hint: Name the phase to refine, for example "Phase 2".
+copilot-tools: read, search, edit, web, todo
 ---
-%%% output: .github/agents/Debug.agent.md
-%%% flags: copilot interactive
----
-name: Debug
-description: …
-argument-hint: …
-tools: ['read', 'search', 'edit', 'execute', 'web', 'todo']
----
-%%% body
-…shared body text…
+# Agent: Tech Lead
+
+…body…
 ```
 
-Rules:
+| Header key | Agents | Skills | Meaning |
+|---|---|---|---|
+| `name` | required | required | Lowercase and hyphenated, equal to the file name without `.src.md`. The name Claude Code and Codex use. |
+| `description` | required | required | What it does and when to use it, on one line. Identical on every platform. |
+| `copilot-name` | required | — | The Copilot file and display name (`<copilot-name>.agent.md`). |
+| `argument-hint` | required | optional | Input hint shown by Claude Code skills and VS Code agents. |
+| `copilot-tools` | optional | — | Comma-separated Copilot tool aliases. Default: `read, search, edit, execute, web, todo`. |
 
-- **`%%% output: <path>`** — repo-relative path of one rendered file. One or more per source.
-- **`%%% flags: <tokens>`** — the flag set for that output. Allowed tokens: `claude`, `copilot`, `codex`, `teams`, `interactive`, `autonomous`, `full`, `lite`. Every output must include exactly one platform token and one of `interactive`/`autonomous`. `teams` marks outputs for platforms that orchestrate subagents (Claude and Codex) — the Team Collaboration Protocol blocks are `%%% begin teams`.
-- The block between `%%% flags:` and the next `%%%` directive is the output's **header, copied verbatim**:
-  - `.md` outputs: YAML frontmatter (must start and end with `---`). Claude agents always declare `model: inherit` explicitly; Copilot agents never declare `model:`.
-  - `.toml` outputs (Codex agents in `.codex/agents/`): bare TOML key/value lines — at minimum `name = "..."` and `description = "..."`; never a `model` key (omission inherits the session model). The generator appends `developer_instructions = '''…'''` containing the rendered body (which therefore must never contain `'''`).
-- **`%%% body`** — everything after this line is the shared body.
+Each header value sits on one line. No other keys are accepted.
 
-## Body directives
+## The body
 
-- **`%%% include shared/<name>.md`** — splice in a shared block (path relative to `agents-src/`). Includes are processed recursively and respect the current output's flags.
-- **`%%% begin <flag> [<flag>…]`** / **`%%% end`** — conditional block, kept only if **all** listed flags are in the output's flag set (AND). Blocks nest. For OR semantics, write two blocks.
+The body is plain Markdown, rendered unchanged on all three platforms, with one directive:
 
-## Conventions
+- `%%% include shared/<file>.md` on a line of its own splices in that file from `agents-src/shared/`. Includes may include other files.
 
-- The generator marks every rendered file as generated: an HTML comment after the frontmatter for `.md` outputs, a leading `#` comment line for `.toml` outputs.
-- Shared doctrine lives in `shared/` and is included, never paraphrased, so it stays identical across agents:
-  - `shared/agent-report.md` — the structured communication protocol (all agents)
-  - `shared/priority-doctrine.md` — feature depth > tests/docs priority order (planning + delivery agents)
-  - `shared/sizing-doctrine.md` — as-many-phases/components-as-needed sizing (TBA, tech-lead, skills)
-  - `shared/feature-vertical.md` — end-to-end feature slicing rules (TBA, tech-lead, implement, review)
-  - `shared/bugs-vs-polish.md` — error-handling/coverage exclusion rule (debug, review, test)
-  - `shared/profile-reference.md` — `docs/project-profile.md` contract (all delivery agents)
-  - `shared/implementation-assurance.md` — versioned assurance lanes, risk triggers, gate ownership, and commit ownership (build coordinator + delivery agents)
-  - `shared/validation-tiers.md` — targeted/component/phase validation ownership, evidence fingerprints, fallback, and exclusive-resource rules (build skill + delivery agents)
-  - `shared/memory-section.md` — persistent memory section (Claude outputs only; conditional inside the include)
-  - `shared/steward-core.md` — the persistent Steward's full body: rendered as the `steward` Claude agent (`agents-src/steward.src.md`) and included inside each skill's `%%% begin codex` block as the coordinator-executed checklist; the Steward Challenge answer rule every agent carries lives in `shared/agent-report.md` (teams-only block)
-- Autonomous variants: put mode differences in `%%% begin interactive` / `%%% begin autonomous` blocks. The canonical difference set: clarification steps and approval waits are interactive-only; autonomous variants log **Assumptions** and proceed (see `shared/agent-report.md` and `shared/priority-doctrine.md`, which already carry the conditionals).
+Write the body so it reads correctly on any of the three assistants: name agents as the build skill's team table does, and keep platform mechanics in the skill's *Delegating* section.
+
+## What is rendered
+
+| Source | Claude Code | GitHub Copilot | OpenAI Codex |
+|---|---|---|---|
+| `agents-src/<name>.src.md` | `.claude/agents/<name>.md` | `.github/agents/<copilot-name>.agent.md` | `.codex/agents/<name>.toml` |
+| `skills-src/<name>.src.md` | `.claude/skills/<name>/SKILL.md` | `.github/skills/<name>/SKILL.md` | `.agents/skills/<name>/SKILL.md` |
+
+- Claude Code agents declare `model: inherit`; Copilot and Codex agents declare no model, which also inherits the session's model.
+- Codex agents are TOML: the body becomes `developer_instructions`, so it must not contain `'''`.
+- Claude Code skills add `disable-model-invocation: true`: a delivery pipeline is started by a person.
+- Every rendered file carries a `GENERATED from <source>` marker. A file in those folders without the marker is treated as hand-written and left alone.
+
+## Limits the generator enforces
+
+- An agent body may not exceed 30,000 characters, the longest prompt GitHub Copilot accepts.
+- A skill description may not exceed 1,024 characters.
+- A generated file that no source renders any more is removed on render and reported by `--check`.
+- A path listed in `templates/retired-paths.txt` that still exists is reported with the cleanup command.
+
+## Shared text
+
+Doctrine that several agents follow lives once in `shared/` and is included, so every agent reads the same words:
+
+| File | Content | Included by |
+|---|---|---|
+| `agent-report.md` | The Agent Report message format, routing, approval gates and autonomous runs | every agent, the skill |
+| `priority-doctrine.md` | What gives way when something must: working features first | ideate, project-manager, solutions-architect, technical-business-analyst, tech-lead, implement, review, the skill |
+| `sizing-doctrine.md` | Phases and components are sized by completeness, never by count or time | technical-business-analyst, tech-lead, the skill |
+| `feature-vertical.md` | Phases and components are end-to-end feature slices | technical-business-analyst, tech-lead, implement, review, the skill |
+| `bugs-vs-polish.md` | Error-handling polish and coverage breadth are not defects | implement, review |
+| `profile-reference.md` | `docs/project-profile.md` as the stack contract | technical-business-analyst, tech-lead, implement, review, the skill |
+| `verification.md` | The three validation tiers, who runs each, and what counts as evidence | implement, review, the skill |
+| `reading-contract.md` | What each role reads, and when | tech-lead, implement, review |
 
 ## Commands
 
-```
+```bash
 python3 scripts/build-agents.py            # render everything
-python3 scripts/build-agents.py --check    # verify rendered files match source (CI)
+python3 scripts/build-agents.py --check    # verify rendered files match source
+python3 scripts/check-template.py          # verify the template is internally consistent
 ```

@@ -5,7 +5,7 @@ applyTo: '**'
 
 # AI Agent Troubleshooting Guide
 
-Proven, cross-project pitfalls and fixes. Consult the Cross-Stack sections plus the section for your project's stack (per `docs/project-profile.md`) before implementing changes in the relevant areas. Append new entries under the appropriate stack heading as they are discovered.
+Proven, cross-project pitfalls and fixes. Consult the Cross-Stack sections plus the section for your project's stack (per `docs/project-profile.md`) before implementing changes in the relevant areas. This file arrives by template sync, so a local edit is overwritten: record a pitfall specific to this project in `docs/knowledge.md`, and add one that applies across projects in `project-template`.
 
 ---
 
@@ -143,7 +143,7 @@ FROM --platform=linux/amd64 python:3.13-slim AS runner
 
 ## Swift / iOS
 
-No entries recorded yet. Append Swift/iOS pitfalls (Xcode, simulators, SwiftData, signing) here as they are discovered in real projects.
+No entries recorded yet. Host, simulator, signing and upgrade lessons from a shipped iPhone app are in `supporting-files/ios-setup-runbook.md`.
 
 ---
 
@@ -201,4 +201,4 @@ No entries recorded yet. Append Swift/iOS pitfalls (Xcode, simulators, SwiftData
 
 ## TypeScript
 
-No entries recorded yet. Append TypeScript pitfalls here as they are discovered in real projects.
+No entries recorded yet.

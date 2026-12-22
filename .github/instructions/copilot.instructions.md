@@ -2,15 +2,14 @@
 description: Load these instructions into the AI's context at the commencement of any new session.
 applyTo: '**' # instructions are automatically added to the request context when the pattern matches an attached file
 ---
-# Instructions for all Agents
+# Coding Standards And Repository Conventions
 
 ## Preliminaries
-- **First read:** `docs/project-profile.md` is the per-repo stack contract and the single source of truth for anything stack- or repo-specific: platform and languages, targeted/component/phase validation tiers (including the exact scheme and simulator destination for iOS), test frameworks, coverage policy, shared-resource locks, project layout, run instructions, and the git workflow. If the file is missing or still has only the legacy single validation sequence, stop and raise profile migration as a blocker — do not guess commands or configuration.
+- **First read:** `docs/project-profile.md` is the per-repo stack contract and the single source of truth for anything stack- or repo-specific: platform and languages, the targeted, component and phase validation tiers (including the exact scheme and simulator destination for iOS), test frameworks, coverage policy, shared resources, project layout, run instructions, and the git workflow. If the file is missing, stop and raise it as a blocker — do not guess commands or configuration.
 - **Platform & versions:** Platform, language, and framework versions are defined per repo in the Platform & languages and Framework versions sections of `docs/project-profile.md`. Do not assume versions this file or your training data suggest — the profile is authoritative.
-- **Your role:** Provide clean, production-grade, production-ready, high-quality code that adheres to the standards below. Do not partially implement anything — deliver complete working components, never placeholders or production TODOs. Every delivery is a complete, end-to-end feature slice: if the work is too much at once, take more components or phases, never a thinner feature. Never shrink a feature to fit a count, a time budget, or a document length.
-- **Communication:** All agents communicate via the structured Agent Report format defined in their agent definitions. Keep it concise: outcomes, decisions, blockers, artifact paths, and the next owner only. Put command transcripts and detailed evidence in the named report/overview artifact. Do not invent ad-hoc report formats.
+- **Your role:** Provide clean, production-grade, high-quality code that adheres to the standards below. Do not partially implement anything — deliver complete working components, never placeholders or production TODOs. Every delivery is a complete, end-to-end feature slice: if the work is too much at once, take more components or phases, never a thinner feature. Never shrink a feature to fit a count, a time budget, or a document length.
+- **Communication:** Agents communicate through the structured Agent Report format defined in their agent definitions. Keep it concise: outcomes, decisions, blockers, artifact paths, and the next owner only. Put command transcripts and detailed evidence in the named record or report file.
 - **Local development:** Follow the run instructions in `docs/project-profile.md`. Typical setup by stack: Swift/iOS — generate the Xcode project with `xcodegen generate` at the repo root; Python — activate the virtual environment with `source .venv/bin/activate` before running any Python code; TypeScript — install dependencies with `pnpm install`.
-- **MCP servers:** GitHub MCP enabled.
 
 ---
 
@@ -21,7 +20,7 @@ applyTo: '**' # instructions are automatically added to the request context when
 xcodegen generate
 
 # iOS (build & test via CLI)
-# Use the scheme, simulator destination, and smallest applicable validation tier defined in docs/project-profile.md.
+# Use the scheme, simulator destination, and the validation tier you own, as defined in docs/project-profile.md.
 
 # VENV (repo root)
 source .venv/bin/activate
@@ -30,35 +29,29 @@ source .venv/bin/activate
 set -o allexport; source .env.local; set +o allexport
 
 # TESTS
-# Run the smallest applicable validation tier defined in docs/project-profile.md.
+# Run the validation tier you own, as defined in docs/project-profile.md.
 ```
 
-## 1) Application Overview
+## 1) Repository Layout
 
-### Base Folder Structure
+### Shared Layout
 
-All projects share this root layout. Application code lives at the repository root per the stack layouts below — the authoritative layout for a given repo is the Project layout section of `docs/project-profile.md`.
+Every project shares this root layout. Application code lives at the repository root per the stack layouts below — the authoritative layout for a given repo is the Project layout section of `docs/project-profile.md`.
 
 ```
-(root-folder-name)/
-├── .claude/
-│   ├── agent-memory/
-│   ├── agents/
-│   ├── settings.local.json
-│   └── skills/
+(repository root)/
+├── AGENTS.md, CLAUDE.md               # entry points for the coding assistants
+├── .claude/, .codex/, .agents/        # generated agent definitions and skills
 ├── .github/
-│   ├── agents/
-│   ├── instructions/
-│   │   └── copilot.instructions.md    # this file
+│   ├── agents/, skills/               # generated, for GitHub Copilot
+│   ├── instructions/                  # this file and the troubleshooting guide
 │   └── workflows/
-├── .env.example                        # committed template for environment variables
-├── .env.local                          # local secrets/config — gitignored (copy from .env.example)
-├── .venv/                              # Python stack only
-├── docs/
-│   └── components/
-├── scripts/                            # project scripts (if any)
-├── .gitignore
-├── LICENSE
+├── agents-src/, skills-src/           # sources of the generated files (edited in project-template)
+├── docs/                              # project documents (see below)
+├── scripts/, templates/, supporting-files/
+├── .env.example                       # committed template for environment variables
+├── .env.local                         # local secrets and config — gitignored
+├── .evidence/                         # raw validation evidence — gitignored
 └── README.md
 ```
 
@@ -70,7 +63,6 @@ All projects share this root layout. Application code lives at the repository ro
 pyproject.toml   project metadata, dependencies, tool config
 src/             application code (suggested internal organisation: config/, models/, services/, routes/, utils/)
 tests/           pytest tests (unit/, integration/; conftest.py at the top level)
-docs/            project documents (plans, breakdowns, reports)
 ```
 
 ### TypeScript Layout
@@ -82,7 +74,6 @@ package.json     project metadata & scripts
 src/             application code (suggested internal organisation: app/, components/, lib/, services/, types/, config/)
 public/          static assets
 tests/           unit tests (e2e/ for the profile's E2E harness specs)
-docs/            project documents (plans, breakdowns, reports)
 ```
 
 ### iOS Layout
@@ -95,48 +86,36 @@ project.yml      XcodeGen project spec — source of truth for the Xcode project
 Sources/         application code (suggested internal organisation: App/, Models/, Services/, ViewModels/, Views/, Resources/, Config/)
 Tests/           unit tests
 UITests/         UI tests (the profile's UI/E2E harness)
-docs/            project documents (plans, breakdowns, reports)
 ```
 
-### Context Documents
+### Project Documents
 
-The following documents drive phased implementation and must be kept up to date. Read `docs/project-profile.md` first in every session; consult the others as your task requires.
+Read `docs/project-profile.md` first in every session; consult the others as your task requires.
 
-| Document | Producer | Purpose |
-|----------|----------|---------|
-| `docs/project-profile.md` | Bootstrap script; maintained by the repo owner | **First read.** Per-repo stack contract: platform & languages, validation tiers, test frameworks, shared-resource locks, coverage policy, project layout, run instructions, git workflow |
-| `docs/*-product-solution-doc-*.md` | Supplied by the user; updated by the phase-docs agent | Application overview, architecture, design decisions |
-| `docs/brief.md` | project-manager agent | Synthesized project brief with problem statement, goals, users, requirements, constraints |
-| `docs/solution-design.md` | solutions-architect agent | Detailed technical solution design document |
-| `docs/phase-plan.md` | technical-business-analyst agent | Phase sequencing, dependencies, delivery strategy |
-| `docs/phase-X-component-breakdown.md` | tech-lead agent | Complete requirements for every component in a phase |
-| `docs/phase-progress.json` | Lead Coordinator in team mode, from tech-lead phase-entry proposals | Component state, assurance lane, validation owner, and commit owner |
-| `docs/components/phase-X-component-X-Y-overview.md` | implement agent | **Sole component delivery manifest:** outcome, delivered files, public interfaces, integration notes, assurance lane, source-tree fingerprint, and validation evidence |
-| `docs/test-reports/phase-X-component-X-Y-test-report.md` | test agent, `test`/`full` only | Independent component-gate evidence tied to the candidate fingerprint |
-| `docs/phase-X-test-report.md` | Test Phase X | Mandatory phase-tier results and failures mapped to owning components |
-| `docs/phase-summary.md` | phase-docs agent | Post-completion summary of delivered phases |
+| Document | Written by | Purpose |
+|----------|------------|---------|
+| `docs/project-profile.md` | Bootstrap; maintained by the owner and the coordinator | **First read.** The stack contract: platform, validation tiers, test frameworks, shared resources, layout, run instructions, git workflow, delivery posture |
+| `docs/requirements.md` | The owner, or the ideate agent | What the product must do, in business terms |
+| `docs/brief.md` | project-manager | Problem, users, feature inventory, user flows, platform, constraints |
+| `docs/competitor-analysis.md` | competitor-analysis | Competitive landscape and positioning |
+| `docs/DESIGN.md`, `docs/design/screens.md` | design | The design system, and every screen, state and flow |
+| `docs/solution-design.md` | solutions-architect | Architecture, technology stack, data model |
+| `docs/technical-research.md` | technical-research | Validation of external technical assumptions |
+| `docs/phase-plan.md` | technical-business-analyst | Phases, their features, components and Validation Targets |
+| `docs/phases/phase-X/spec.md` | tech-lead | Complete requirements for every component in the phase |
+| `docs/phases/phase-X/component-X-Y.md` | implement (§ Delivery), review (§ Review) | What a component delivered, how to verify it, and the review verdict |
+| `docs/phases/phase-X/review.md` | review | The phase review: flows, suites and failures by owning component |
+| `docs/phases/phase-X/summary.md` | The coordinator | What the phase delivered, for the next phase's reader |
+| `docs/state.md` | The coordinator | Where delivery stands, rewritten in place |
+| `docs/decisions.md`, `docs/deferred.md`, `docs/knowledge.md` | The coordinator; implement and review append knowledge | Rulings, postponed work, and durable facts about the codebase |
+| `docs/*-product-solution-doc-*.md` | Supplied by the owner, for refactor projects | Application overview, architecture, design decisions |
 
-### Implement-led assurance lanes
+### Delivery Rules
 
-The approved component spec is the plan; interactive agents do not stop for another per-component plan approval. Pause only when delivery requires a material spec change, conscious descope, new external authority, or a human gate named in the project profile.
-
-Every component receives exactly one lane at handoff:
-
-| Lane | Component gate owner | Independent Review | Commit owner |
-|------|----------------------|--------------------|--------------|
-| `fast` | Implement | No | Implement |
-| `test` | Test | No | Implement |
-| `review` | Implement | Yes | Review |
-| `full` | Test | Yes | Review |
-| `phase-gate` | Test Phase X (phase tier) | Aggregate phase Review | Review |
-
-Test is triggered by UI/OS/external behaviour not fully proven by deterministic component tests, cross-component or persistence round trips, primary-path mocks/fakes, permissions/privacy/security, migrations or destructive state, concurrency/background execution, first use of a runtime/integration pattern, or regression-prone observable behaviour. Review is triggered by shared/core/app-entry/build/config/signing files, new or changed public API/schema/protocol/cross-component contracts, security/privacy authorization, a spec deviation or ADR, an open Technical Validation risk, an ownership exception, broad scope, or incomplete/contradictory evidence. Both trigger `full`; any critical signal also triggers `full`; neither triggers `fast`. The phase-final validation component always uses `phase-gate`.
-
-Run targeted checks freely during implementation, but run only one component gate for a final source-tree fingerprint. A validation artifact records a scoped command formed by appending explicit component-owned source/test/config paths after `python3 scripts/worktree-fingerprint.py --`; downstream roles reuse it while that scope is unchanged. Any in-scope source change invalidates that evidence and assigns one new gate to the lane's owner. Review performs static/spec/diff analysis and does not rerun valid evidence. Aggregate Review receives the phase-base SHA and ordered component commit SHAs, verifies historical scoped identities with `--rev`, and audits later integration diffs.
-
-Code authoring is serialized by default on the phase branch, with one active component-delivery engagement at a time: finish its assigned gate and commit before starting the next component. Parallel component authors are forbidden unless `docs/project-profile.md` explicitly defines the complete branch/worktree integration protocol; isolated worktrees or file disjointness alone are insufficient. The Lead Coordinator leases simulators, browsers, mutable test databases, ports, and equivalent validation resources one operation at a time. Every `git add`, commit, push, or branch-integrating write also passes through one serialized Git lane.
-
-Commit ownership is executable, not advisory. In `fast`, Implement runs its allowed completion gate and commits; in `test`, Test reports PASS and the same Implement engagement resumes commit-only. In team mode, the commit owner acquires the coordinator's Git lease; in solo/direct mode it verifies an uncontended index and self-holds the guard. The owner checks unrelated pre-staged work, stages explicit paths only, reviews the staged diff, commits/pushes exactly as the profile permits, and verifies the committed scoped fingerprint with `python3 scripts/worktree-fingerprint.py --rev HEAD -- [component paths]`. `review`, `full`, and `phase-gate` commits remain Review-owned.
+- A phase spec, once approved, is the plan: agents do not stop for another per-component approval. Pause only for a material spec change, a conscious descope, new external authority, or a human gate named in the project profile.
+- Every component is implemented and committed to the phase branch, then independently reviewed. Implement runs the profile's **targeted** tier; Review runs the **component** tier once per component and the **phase** tier once at phase close. A tier that passed is not run again for an unchanged commit.
+- A recorded run states the exact commands, the result, the number of tests executed against the number requested (zero executed is never a pass), the toolchain where the profile names one, and the commit. Raw evidence lives under the gitignored `.evidence/`.
+- Components are built one at a time, unless the profile's § Delivery mode says otherwise; that section governs wherever it differs from these rules. Each role commits what it owns, with explicit paths, before it reports; nobody commits to or merges `main` outside the profile's git workflow contract.
 
 ## 2) Code Style and Conventions
 
@@ -239,9 +218,9 @@ SwiftLint runs as a build tool plugin on every build. The following thresholds a
 - **Security pipeline:** Gitleaks; CodeQL as configured.
 - **Blocking policy:** CI must be green for PR merge. SwiftLint errors are build-blocking; warnings must not increase.
 
-### Pre-Commit Validation
+### Validation Before Hand-off
 
-Run the gate assigned by the component's assurance lane in `docs/project-profile.md`; do not automatically run the phase tier before every component commit. `fast` and `review` use Implement's one component gate. `test` and `full` use Test's one component gate. `phase-gate` uses the mandatory phase tier. A later role reuses passing evidence when the source-tree fingerprint is unchanged. The typical command families by stack are:
+Run the tier you own from `docs/project-profile.md`: Implement runs the targeted tier before it commits and hands off; Review runs the component tier, and at phase close the phase tier. Do not run a wider tier than your role owns, and do not repeat a run for an unchanged commit. The typical command families by stack are:
 
 ```bash
 # iOS (repo root)
@@ -261,7 +240,7 @@ pnpm lint
 pnpm test
 ```
 
-Additional project-specific quality gates apply only if they are named in the corresponding profile tier. Independent Test must run the phase tier and record `docs/phase-X-test-report.md` PASS before merge; CI must also be green.
+Additional project-specific quality gates apply only if they are named in the corresponding profile tier. The phase review must record PASS in `docs/phases/phase-X/review.md` before the phase branch merges; CI must also be green.
 
 ---
 

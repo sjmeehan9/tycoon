@@ -125,20 +125,9 @@ if [[ ! -f README.md ]] || [[ "$(head -n1 README.md)" == "# project-template" ]]
   fill templates/README.md.template README.md
 fi
 
-# Template hygiene: GitHub copies every tracked file at creation and template sync never deletes,
-# so remove the template-only paths here, then seed .templatesyncignore (which sync cannot update)
-# from its synced canonical copy so those paths are never re-added.
-echo "→ template hygiene: removing template-only paths"
-while IFS= read -r line || [[ -n "$line" ]]; do
-  p=$(printf '%s' "$line" | sed 's/#.*//;s/^[[:space:]]*//;s/[[:space:]]*$//')
-  [[ -z "$p" ]] && continue
-  case "$p" in "/"|"."|".."|/*|*..*) echo "  ! refusing unsafe path in templates/template-only.txt: $p" >&2; exit 1 ;; esac
-  if [[ -e "$p" ]]; then
-    git rm -r -q --cached --ignore-unmatch -- "$p" 2>/dev/null || true
-    rm -rf -- "$p"
-    echo "  - removed $p"
-  fi
-done < templates/template-only.txt
+# actions-template-sync never updates .templatesyncignore itself, so seed it here from the synced
+# canonical copy. It lists the project-owned files a template sync must never overwrite.
+echo "→ seeding .templatesyncignore"
 cp templates/templatesyncignore .templatesyncignore
 
 echo
@@ -146,12 +135,14 @@ echo "Bootstrap complete."
 echo
 echo "Remaining human steps:"
 echo "  1. Review and complete docs/project-profile.md (external services, budgets, versions,"
-echo "     and the Delivery posture section the Steward calibrates scrutiny against)."
+echo "     and the Delivery posture section that sets how much scrutiny reviews apply)."
 echo "  -  Codex users: run 'codex' once in the repo root and TRUST the project, or"
 echo "     .codex/config.toml (sandbox, MCP servers) and .codex/agents/ will not load."
 if [[ "$PLATFORM" == "ios" ]]; then
-  echo "  2. Set DEVELOPMENT_TEAM in project.yml; add your Apple ID in Xcode (automatic signing)."
-  echo "  3. Create an App Store Connect API key (role: App Manager), place the .p8 in"
+  echo "  2. Set DEVELOPMENT_TEAM in project.yml. (An Apple ID in Xcode is optional, for on-device"
+  echo "     development only; TestFlight uploads use the API key, not an Xcode sign-in.)"
+  echo "  3. Create an App Store Connect API key (role: Admin — lesser roles cannot create the"
+  echo "     distribution certificate), place the .p8 in"
   echo "     ~/.appstoreconnect/private_keys/, then cp fastlane/.env.example fastlane/.env and fill it."
   echo "     Full machine/account walkthrough: supporting-files/ios-setup-runbook.md"
   echo "  4. Deferred to your first TestFlight window: create the App Store Connect app record"
@@ -162,3 +153,4 @@ echo "    template repo and contents+pull-requests+workflows write here) to rece
 echo "  - Protect the main branch (the git workflow contract assumes it)."
 echo "  - Fill in README.md's one-line purpose."
 echo "  - Commit: git add -A && git commit -m 'chore: bootstrap ${NAME}'"
+echo "  - Then start with the build-with-agent-team skill: planning."
