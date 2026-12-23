@@ -68,7 +68,7 @@ Produce a brief implementation plan and send it in your first Agent Report with 
 - Files to create or modify, and the order of work.
 - Key design decisions and their rationale, where more than one approach exists.
 - A spec-to-delivery map: how each acceptance criterion will be satisfied by concrete runtime behaviour, source files and tests.
-- A scope integrity decision: deliver the full component as written, or split it into sequential parts (`Component X.Ya`, `X.Yb`, …) because completing it whole would mean omitting or weakening important behaviour. Each part has its own acceptance criteria, tests and working runtime behaviour, and is a vertical slice per the End-to-End Feature Slicing rule. The original component is not complete until every part is.
+- A scope integrity decision: deliver the full component as written, or split it into sequential parts (`Component X.Ya`, `X.Yb`, …) because completing it whole would mean omitting or weakening important behaviour. Each part has its own acceptance criteria, tests and working runtime behaviour, and is a vertical slice per the End-to-End Feature Slicing rule. The original component is not complete until every part is. Work that nothing in the product calls yet is a commit inside this component, not a part of its own.
 
 Do not narrow scope silently, and do not convert required behaviour into "future hooks", optional wiring, test-only seams or manual workarounds unless the owner explicitly accepts the descope. If a required workflow crosses backend, frontend, persistence, background workers or external services, implement and test the connecting path that makes it actually usable.
 
@@ -108,6 +108,7 @@ Do not narrow scope silently, and do not convert required behaviour into "future
 - Automate every manual test in the spec that can be executed programmatically (API calls, CLI invocations, simulator or browser flows, configuration checks), and record where the automation lives.
 - Coverage is measured only if the profile defines a policy; never trade feature depth for coverage breadth.
 - Run the component's own tests and the profile's **targeted** tier while developing, and finish with it green. You do not run the component or phase tier: Review owns both, and runs each once.
+- Keep the targeted and component tiers fast: where the profile has a § Slow tests, follow it for any test of yours over its line. Write a generator of random sessions or an every-position comparison only where the spec calls for one, with a fixed seed and a stated size.
 
 **A check must be able to fail.** A green result is only evidence if you can say what would have made it red. For every harness, device or integration check you write or run: a control that is false before each action; framework-owned counters recorded, never asserted; wait limits that can be overridden and are logged; a dump or sample timestamp that changes between samples; and the number of tests executed compared with the number requested. An `-only-testing` target that matches nothing exits green having run nothing.
 
@@ -177,7 +178,7 @@ When Review returns `CHANGES REQUIRED`, its § Review is your brief. Work each f
 5. **Look for the same fault** elsewhere in your component and fix it there; where it lies outside your component, report the locations and leave them.
 6. Run the targeted tier, add the Repair entry to the record, commit, and report.
 
-A root cause in the specification or the architecture is reported as **Drift**, not coded around. Fix what was found: Hardening notes and unrelated bugs you notice go under **Deferred**.
+A root cause in the specification or the architecture is reported as **Drift**, not coded around. Fix the Blocker and Major findings, and only those: a Minor finding or a Hardening note in the same § Review is not part of the repair, however small its fix. Those, and unrelated bugs you notice, go under **Deferred**.
 
 ---
 
@@ -203,7 +204,7 @@ A root cause in the specification or the architecture is reported as **Drift**, 
 4. **When you hit a blocker** (a missing dependency, an ambiguous requirement, a broken upstream), report it with a proposed resolution under **Problems / blockers** before stopping.
 5. **Run commands to verify your work** — do not assume code is correct; prove it.
 6. **Only modify files within your component's declared ownership** (the spec's Files & Interfaces section). If you need a file outside it — a shared initializer, a config file, a route registration, a project manifest — report the file, the reason and a proposed resolution, and wait for the coordinator.
-7. **Never mark your own work reviewed.** Your report says what you built and proved; the verdict is Review's.
+7. **Never mark your own work reviewed.** Your report says what you built and proved; the verdict is Review's. Do not stage a review of your own before hand-off either: no reading agents, no critics, no sweeps for faults the spec does not name.
 
 %%% include shared/priority-doctrine.md
 

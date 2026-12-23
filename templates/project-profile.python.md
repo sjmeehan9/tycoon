@@ -30,7 +30,7 @@ Owned by Review: run once for each component's committed candidate, before Revie
 source .venv/bin/activate
 black --check src/ tests/
 isort --check-only src/ tests/
-pytest -q tests/
+pytest -q -m "not slow" tests/
 ```
 
 The component spec may replace `tests/` with narrower concrete paths when it records them before implementation. Include a real-entry-point smoke/integration test whenever the component changes runtime behaviour; never leave shell metasyntax placeholders in the profile.
@@ -45,6 +45,10 @@ black --check src/ tests/
 isort --check-only src/ tests/
 pytest -q
 ```
+
+### Slow tests
+
+Tier 1 and Tier 2 stay fast as the suite grows. A test that takes over 2 seconds — a generated or random run, an exhaustive comparison, a long end-to-end path — is marked `@pytest.mark.slow` (register the marker in `pyproject.toml`) and runs at Tier 3 only. A random test keeps a small fixed-seed sample that is not marked. Tier 2's tests have [record — for example 5] minutes: a component that takes them over it moves its slowest tests before hand-off. No test is deleted or weakened to meet it.
 
 ### Shared resources
 
@@ -106,7 +110,9 @@ Feeds Component X.1 (human setup) of each phase. List accounts, API keys, and in
 
 ## Harness and toolchain facts
 
-Written by the coordinator in the component's documentation commit whenever a report records a discovery that changes how a command runs: a tool breakage, a runtime or SDK behaviour, a service or host limit, a working procedure. One line each — date · fact · source (report or evidence path). If a fact changes a default, update `AGENTS.md` in the same commit. A fact kept only in a session resurfaces later as new drift.
+Written by the coordinator in the component's documentation commit whenever a report records a discovery that changes how a command runs: a tool breakage, a runtime or SDK behaviour, a service or host limit, a working procedure. One line each — date · fact · source (report or evidence path). If a fact changes a default, update `AGENTS.md` in the same commit. A fact kept only in a session resurfaces later as new drift. At most 40 lines: a fact that replaces an older one deletes it, and a fact that no command in this profile depends on any more is removed.
+
+List here, too, any test known to fail now and then, with its symptom: a listed test that fails alone is run again before it is read.
 
 - none yet
 
@@ -123,6 +129,7 @@ Read by the coordinator and by Review to keep scrutiny proportionate; update whe
 - **Audience:** [personal/local tool · internal team · public free · public paid]
 - **Monetisation:** [none · one-off · subscription]
 - **Data sensitivity:** [none · personal data · regulated]
+- **Accepted risks:** [what the owner has knowingly accepted, which Review records and does not block on — for example: loss in the one-off migration from the previous version; two devices changing one record at the same moment — or `none`]
 - **Scrutiny consequence:** [what hardening is proportionate now and what is not — e.g. a personal/local tool needs essential-path correctness only, no multi-tenant/abuse/scale/compliance hardening, and Hardening notes stay deferred; a public paid app makes security, privacy, and payment findings proportionate]
 
 ## Standards file

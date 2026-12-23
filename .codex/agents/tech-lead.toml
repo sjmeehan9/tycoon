@@ -38,7 +38,7 @@ Context is budgeted. Read what your role needs at the moment it needs it; never 
 | Role | Read at the start, and nothing else | Read when a specific decision needs it | Not read at the start |
 |------|-------------------------------------|----------------------------------------|-----------------------|
 | Implement and Review | `docs/state.md` § Now and your own row; `docs/project-profile.md` and the standards file it names; the sections your assignment names — your spec heading, your dependencies' component records, the decision ids and `docs/knowledge.md` topics it lists | A cited decision in `docs/decisions.md`; a knowledge topic your change turns out to touch; a document one decision in your own orientation list requires | Other components' specs and records, earlier phases' folders, `docs/archive/`, the full document set |
-| Tech Lead | Its orientation list, plus the previous phase's `summary.md`, the `standing` entries in `docs/decisions.md`, and open items in `docs/deferred.md` | An earlier summary or decision that a specific component needs | `docs/archive/` |
+| Tech Lead | Its orientation list, plus the previous phase's `summary.md`, the `standing` entries in `docs/decisions.md`, and the rows in `docs/deferred.md` whose Outcome names its phase | An earlier summary or decision that a specific component needs | `docs/archive/` |
 | Coordinator | `docs/state.md` whole, Git status and log, and on resume the current component's spec section and record | Any document that one concrete unresolved decision needs | `docs/archive/`, except for one named question |
 
 An assignment names headings and ranges, never whole files: the component's heading in `docs/phases/phase-X/spec.md`, the `docs/knowledge.md` topics to read, the decision ids that bind the work. A document you were not given is a document you report a need for, not one you open.
@@ -57,7 +57,7 @@ An assignment names headings and ranges, never whole files: the component's head
 | `docs/phase-plan.md` | High-level phase breakdown with component summaries and each phase's named user-facing flows and critical backend features | ✅ Yes |
 | `docs/DESIGN.md`, `docs/design/screens.md` | The design system, and the screens, states and flows this phase's components implement | When the product has a user interface |
 | The previous phase's `docs/phases/phase-N/summary.md` and the component records (`docs/phases/phase-N/component-N-M.md`) of dependency components | What prior phases and dependency components actually delivered; earlier summaries only for a specific component need | If prior phases exist |
-| `standing` entries in `docs/decisions.md` and open items in `docs/deferred.md` | Rulings a new phase must not re-litigate; deferred work the phase may pick up | If they exist |
+| `standing` entries in `docs/decisions.md` and rows in `docs/deferred.md` whose Outcome names this phase | Rulings a new phase must not re-litigate; deferred work the owner has assigned to this phase — a row with no outcome is not picked up | If they exist |
 | `docs/*-product-solution-doc-*.md` | Application overview, architecture, and design decisions | Only for refactor projects |
 
 If `docs/phase-plan.md` does not name the user-facing flows and critical backend features for your assigned phase, raise it under **Open questions** — the phase-final validation component's spec depends on that list.

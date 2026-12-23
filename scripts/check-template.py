@@ -57,6 +57,7 @@ PROFILE_HEADINGS = (
     "### Tier 1 — Targeted",
     "### Tier 2 — Component",
     "### Tier 3 — Phase",
+    "### Slow tests",
     "## Test frameworks",
     "## Human validation channel",
     "## Project layout",

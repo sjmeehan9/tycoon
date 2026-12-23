@@ -46,9 +46,13 @@ Mandatory, and owned by Review in its phase review, after every component of the
 ```bash
 xcodegen generate
 xcodebuild build -scheme __PROJECT_NAME__ -destination 'platform=iOS Simulator,name=__IOS_SIMULATOR__' -quiet
-xcodebuild test -scheme __PROJECT_NAME__ -destination 'platform=iOS Simulator,name=__IOS_SIMULATOR__' -collect-test-diagnostics never -quiet
+TEST_RUNNER_DEEP_TESTS=1 xcodebuild test -scheme __PROJECT_NAME__ -destination 'platform=iOS Simulator,name=__IOS_SIMULATOR__' -collect-test-diagnostics never -quiet
 swiftlint --strict   # skip if unavailable; record the skip
 ```
+
+### Slow tests
+
+Tier 1 and Tier 2 stay fast as the suite grows. A test that takes over 2 seconds on this host — a generated or random session, a comparison at every position of a text, a long hosted layout — runs at Tier 3 only: begin it with `try XCTSkipUnless(ProcessInfo.processInfo.environment["DEEP_TESTS"] == "1")`, or in Swift Testing give it `.enabled(if: ProcessInfo.processInfo.environment["DEEP_TESTS"] == "1")`. Only the Tier 3 command sets `TEST_RUNNER_DEEP_TESTS=1`. A random test keeps a small fixed-seed sample that runs in Tier 2. Tier 2's tests have [record — for example 7] minutes on this host: a component that takes them over it moves its slowest tests before hand-off. No test is deleted or weakened to meet it.
 
 ### Shared resources
 
@@ -183,7 +187,9 @@ Feeds Component X.1 (human setup) of each phase:
 
 ## Harness and toolchain facts
 
-Written by the coordinator in the component's documentation commit whenever a report records a discovery that changes how a command runs: a tool breakage, an SDK or runtime behaviour, a simulator or host limit, a working procedure. One line each — date · fact · source (report or evidence path). If a fact changes a default, update `AGENTS.md` in the same commit. A fact kept only in a session resurfaces later as new drift.
+Written by the coordinator in the component's documentation commit whenever a report records a discovery that changes how a command runs: a tool breakage, an SDK or runtime behaviour, a simulator or host limit, a working procedure. One line each — date · fact · source (report or evidence path). If a fact changes a default, update `AGENTS.md` in the same commit. A fact kept only in a session resurfaces later as new drift. At most 40 lines: a fact that replaces an older one deletes it, and a fact that no command in this profile depends on any more is removed.
+
+List here, too, any test known to fail now and then, with its symptom: a listed test that fails alone is run again before it is read.
 
 - none yet
 
@@ -200,6 +206,7 @@ Read by the coordinator and by Review to keep scrutiny proportionate; update whe
 - **Audience:** [personal/local tool · internal team · public free · public paid]
 - **Monetisation:** [none · one-off · subscription]
 - **Data sensitivity:** [none · personal data · regulated]
+- **Accepted risks:** [what the owner has knowingly accepted, which Review records and does not block on — for example: loss in the one-off migration from the previous version; two devices changing one record at the same moment — or `none`]
 - **Scrutiny consequence:** [what hardening is proportionate now and what is not — e.g. a personal/local tool needs essential-path correctness only, no multi-tenant/abuse/scale/compliance hardening, and Hardening notes stay deferred; a public paid app makes security, privacy, and payment findings proportionate]
 
 ## Standards file

@@ -33,7 +33,7 @@ You are a **Senior Tech Lead**. Your sole purpose is to refine **one selected ph
 | `docs/phase-plan.md` | High-level phase breakdown with component summaries and each phase's named user-facing flows and critical backend features | ✅ Yes |
 | `docs/DESIGN.md`, `docs/design/screens.md` | The design system, and the screens, states and flows this phase's components implement | When the product has a user interface |
 | The previous phase's `docs/phases/phase-N/summary.md` and the component records (`docs/phases/phase-N/component-N-M.md`) of dependency components | What prior phases and dependency components actually delivered; earlier summaries only for a specific component need | If prior phases exist |
-| `standing` entries in `docs/decisions.md` and open items in `docs/deferred.md` | Rulings a new phase must not re-litigate; deferred work the phase may pick up | If they exist |
+| `standing` entries in `docs/decisions.md` and rows in `docs/deferred.md` whose Outcome names this phase | Rulings a new phase must not re-litigate; deferred work the owner has assigned to this phase — a row with no outcome is not picked up | If they exist |
 | `docs/*-product-solution-doc-*.md` | Application overview, architecture, and design decisions | Only for refactor projects |
 
 If `docs/phase-plan.md` does not name the user-facing flows and critical backend features for your assigned phase, raise it under **Open questions** — the phase-final validation component's spec depends on that list.

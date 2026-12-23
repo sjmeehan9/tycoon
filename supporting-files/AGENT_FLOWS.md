@@ -95,7 +95,8 @@ flowchart TD
     R -->|CHANGES REQUIRED| I
     R -->|APPROVED| More{"More components?"}
     More -->|yes| I
-    More -->|no| PR["review — phase mode<br/>whole-phase audit · phase tier → review.md"]
+    More -->|no| DS{{"Owner settles the<br/>deferred rows, once"}}
+    DS --> PR["review — phase mode<br/>whole-phase audit · phase tier → review.md"]
     PR -->|FAIL — owning components reopened| I
     PR -->|PASS| HV{{"Owner validates on device<br/>when the profile names a channel"}}
     HV --> C["coordinator<br/>summary · backlog · knowledge"]
@@ -105,6 +106,7 @@ flowchart TD
 - Every component takes the same route: Implement builds and commits it, then Review verifies that commit. There are no lanes and no optional gates.
 - Review reads the change against the spec, runs the component tier once, uses the feature the way a user would, and checks user-facing work against the design.
 - A finding goes back to the same Implement engagement. After two failed reviews of one component the tech lead rules on whether the spec is at fault; after three, the owner decides.
+- A repair fixes what blocks and nothing else. Everything else waits in `docs/deferred.md`, which the owner settles once before the phase review: fix now, as one hardening component, later, or drop.
 - The phase review runs the cumulative suite and every Validation Target through the real interface. On iOS, an automated pass never replaces TestFlight validation on a device.
 - Distribution runs only on the owner's approval, once per approval, with the exact command in the project profile.
 
@@ -121,6 +123,7 @@ A component's status in `docs/state.md` moves through: `queued` → `spec-valida
 | Phase plan | refinement | approves phases and their Validation Targets |
 | Specs | refinement | approves, then confirms the move to implementation |
 | Human tasks | each phase, at the start | completes setup: accounts, credentials, signing |
+| Deferred work | each phase, before the phase review | settles the phase's deferred rows once: fix now, later or drop |
 | Distribution and on-device validation | each phase, when the profile names a channel | approves the distribution run, then validates the build |
 | Merge | each phase, at the close | approves merging the phase branch |
 
@@ -135,6 +138,7 @@ A component's status in `docs/state.md` moves through: `queued` → `spec-valida
 - **One component at a time**, on the phase branch. `main` changes only by an approved merge.
 - **A project sets its own exceptions.** A *Delivery mode* section in `docs/project-profile.md` governs wherever it differs from this flow: roles that run, agent caps, components written ahead in worktrees, approvals the owner gives in advance.
 - **Features before polish.** Working end-to-end behaviour outranks test breadth and documentation; error-handling polish and coverage gaps are Hardening notes, never defects; nothing is sized to a count or a time box.
+- **Bounded review.** A review covers the spec and stops; a repair fixes what blocks and nothing else; everything else is settled once, before the phase review.
 - **Read by assignment.** An agent reads the sections its assignment names, not every document that exists.
 - **Autonomous runs.** An agent whose assignment says `autonomous` records its assumptions and proceeds instead of asking. The skill's own gates with the owner always stand.
 
