@@ -180,6 +180,8 @@ X.2 … X.N  One at a time, in dependency order:
              → Review  read that commit · component tier · use the feature · § Review
              → Accepted, or back to the same Implement engagement to repair
   ↓
+Deferred   The owner settles the phase's deferred rows once; what they accept is one hardening component
+  ↓
 Phase      Review Phase X: audit of the whole phase · phase tier → review.md
   ↓
 Owner      On-device or other human validation, when the profile names it
@@ -212,7 +214,7 @@ Start no other component until the owner confirms. Then continue the same Implem
 
 For each component, in order:
 
-1. **Implement.** Assign the component: its spec heading; the records of the components it depends on; the screens it implements; the decision ids and knowledge topics that bind it. Implement builds the whole slice, runs the targeted tier, commits to the phase branch and writes § Delivery of the component record.
+1. **Implement.** Assign the component: its spec heading; the records of the components it depends on; the screens it implements; the decision ids and knowledge topics that bind it. Implement builds the whole slice, runs the targeted tier, commits to the phase branch, in as many commits as the work needs, and writes § Delivery of the component record.
 2. **Check the report** against *Stewardship* before spending a review on it. Send back an incomplete record or a scope breach straight away.
 3. **Review.** Assign the same component with its commit range. Review reads the change against the spec, runs the component tier once, uses the feature the way a user would, checks user-facing work against the design, and writes § Review with its verdict.
 4. **Act on the verdict.**
@@ -220,6 +222,8 @@ For each component, in order:
    - `CHANGES REQUIRED` — see *Repairs*.
    - `BLOCKED` — supply what is missing or ask the owner; a review that cannot run is never a pass.
 5. **Carry forward what was learned.** A discovery that changes how a command runs — a tool breakage, an SDK or runtime behaviour, a host limit, a working procedure — goes into `docs/project-profile.md` § Harness and toolchain facts in that component's documentation commit. A *Spec gap / new risk* finding is yours to settle: defer it, or take it to the owner as a scope question.
+
+A split exists to keep each slice whole, never to hand work over in pieces. Work that nothing in the product calls yet — a model, a store, a session object that waits for its screen — is a commit inside its component, not a sub-component: Review verifies the component's whole commit range once, when the slice can be reached from its entry point.
 
 While a long verification is running you may start the next component's Implement on read-only preparation — reading, planning, questions for you. It writes nothing until the current component is Accepted.
 
@@ -240,11 +244,15 @@ Simulators, devices, ports and test data are still used by one agent at a time, 
 
 A finding goes back to the same Implement engagement with § Review as its brief. Implement reproduces the failure, fixes the root cause, adds the regression test, commits and reports; the same Review engagement then re-verifies what the fix can affect, and nothing else.
 
+A repair covers that review's Blocker and Major findings and nothing else. Minor findings, Hardening notes and Spec gaps are never added to it because they are cheap to fix while the code is open: they go to `docs/deferred.md` and are settled once, before the phase review.
+
 Count the rounds for each component. After a second `CHANGES REQUIRED`, stop before a third attempt and find out why: continue the phase's Tech Lead engagement to rule on whether the spec or the architecture is at fault. A specification problem returns the component to `queued` and to refinement; it is never worked around in code. After a third, escalate to the owner with the evidence.
 
 A stale external assumption that Implement finds before coding is a specification problem from the start: the component goes back to `queued` and to its Tech Lead.
 
 ### Phase Review
+
+**Settle the deferred rows first.** Give every `docs/deferred.md` row raised in this phase, and any older row still without one, an outcome, the first that fits: *drop* — only a test or polish is missing for behaviour that is right; *later* — it predates this phase, or the Delivery posture puts it out of proportion (name the phase that will own it, or `not planned`); *fix now* — a user meets it in ordinary use of what this phase built. Put the rows to the owner once, as one list grouped by outcome, with what the fixes would cost together. "As proposed" is a complete answer, and a list with nothing to fix needs none. What the owner accepts is built as one hardening component, the next number in the phase, through Implement and Review like any other. Then start the phase review.
 
 When every component is Accepted, assign Review the phase: "Review Phase X", with the phase base, each component's accepted commit and the phase's Validation Targets. Review audits everything from the phase base to the head of the branch, runs the phase tier once — the cumulative suite, every named user-facing flow through the UI harness, every named critical backend path — and writes `docs/phases/phase-X/review.md` with each failure mapped to the component that owns it.
 
@@ -272,14 +280,16 @@ When the profile names a human validation channel — TestFlight on a device for
 ### Close
 
 1. Write `docs/phases/phase-X/summary.md` for the reader who starts the next phase: what a user can now do; each component in a line or two with its commits; the interfaces later phases build on; deviations from the spec with their decision ids; new dependencies and configuration; known limitations with their `docs/deferred.md` ids; and the validation result — the phase review verdict, the flows validated, the owner's confirmation.
-2. In `docs/deferred.md`, close what the phase delivered and keep the rest open. In `docs/knowledge.md`, merge duplicates and remove entries the phase made untrue.
+2. In `docs/deferred.md`, close what the phase delivered. Every other row of the phase carries the outcome the owner settled. In `docs/knowledge.md`, merge duplicates and remove entries the phase made untrue.
 3. For a refactor project, update `docs/*-product-solution-doc-*.md` only when the phase changed the product's purpose, its architecture or a major integration; make targeted edits and add a changelog line.
 4. Bring `docs/state.md` to the next phase: this phase closed in the phase table, its component rows removed.
-5. Commit the documentation, ask the owner to approve the merge, and merge the phase branch as the profile's git workflow contract says.
+5. Clear the phase's raw evidence: delete `.evidence/phase-X/` except the files that `review.md` and the component records cite, and remove any worktree left from *Writing Ahead*. It is this run's own raw output, so it needs no approval; nothing outside `.evidence/` is touched. Give the free disk space in the phase report.
+6. Commit the documentation, ask the owner to approve the merge, and merge the phase branch as the profile's git workflow contract says.
 
 **Stage gate**
 - [ ] Every component is Accepted, with a complete § Delivery and an `APPROVED` § Review naming the reviewed commit.
 - [ ] Every acceptance criterion is demonstrably met; every deviation is a recorded decision.
+- [ ] Every `docs/deferred.md` row raised in the phase has an outcome, and the owner has settled the rows proposed for a fix.
 - [ ] `docs/phases/phase-X/review.md` records `PASS` for the head of the phase branch.
 - [ ] Human validation is confirmed, when the profile names a channel.
 - [ ] `docs/phases/phase-X/summary.md` is written; `docs/deferred.md`, `docs/knowledge.md` and `docs/state.md` are current.
@@ -297,10 +307,11 @@ You hold the team to its standards. Check each report as it arrives, and check a
 - **Scope.** The work matches its assignment and its spec: no files outside the component's ownership, no work on an explicit non-goal, nothing added beyond the acceptance criteria and nothing quietly dropped below them. A required behaviour turned into a future hook, an optional wiring, a manual workaround or a test-only path is a breach, not a deferral.
 - **Drift.** Every deviation an agent reports, and any you notice that it did not, is settled before the next gate: accepted and recorded as a decision, or sent back.
 - **Standards.** The doctrines above are the test: working features before tests and polish; vertical slices, never layers; sizing by completeness, never by a count or a time box; error-handling polish and coverage breadth are Hardening notes, not defects; commands come from the profile, never from memory.
-- **Proportion.** `docs/project-profile.md` § Delivery posture says how much scrutiny the product warrants. A personal or local tool does not need multi-tenant, abuse, scale or compliance hardening, so findings of that kind are deferred; a public, paid or regulated product makes security, privacy and payment findings real. Push back in both directions.
-- **Pace and waste.** Question a report that advances nothing, a check rerun on an unchanged commit, a new agent started where an existing one could continue, an agent reading beyond its assignment, and scope that grows from one report to the next. Judge pace by progress through the work, never by a count or an hour target.
+- **Proportion.** `docs/project-profile.md` § Delivery posture says how much scrutiny the product warrants. A personal or local tool does not need multi-tenant, abuse, scale or compliance hardening, so findings of that kind are deferred; a public, paid or regulated product makes security, privacy and payment findings real. Push back in both directions. A risk the posture lists as accepted is never a blocker, in a review or at a gate.
+- **Pace and waste.** Question a report that advances nothing, a check rerun on an unchanged commit, a new agent started where an existing one could continue, an agent reading beyond its assignment, a second reader put in front of Review, and scope that grows from one report to the next. Judge pace by progress through the work, never by a count or an hour target. It is also measured: keep the *Figures* line and the Started and Accepted times in `docs/state.md` current. When a component takes more than three times the median of the phase's accepted components, say so in your next report, with what took the time. That is a tripwire, not a time box: nothing is cut to fit it. At the third in one phase, stop and ask the owner whether the sizing or the scrutiny is wrong.
 - **Coherence.** Documents agree with each other and with the code: names, paths, interfaces and decisions match, and every cross-reference resolves.
 - **Health.** An agent that repeats itself, forgets decisions or loses paths has exhausted its context. Ask it for a final report of what is done and what remains, then continue with a fresh engagement briefed from the files.
+- **Your own context.** The same signs in yourself, or a second summary of your context by the assistant, mean you finish the step in hand, bring `docs/state.md` current, commit, and end with a report whose *Next steps* give the command that resumes the stage. Where the assistant can start a session, start one successor in this repository on this branch, not in a worktree, with that command, and end at once. Where it can only propose one — a session that another session started usually cannot start a third — propose it and say that it waits for the owner. Never leave two coordinators running.
 
 ## Records
 
@@ -317,6 +328,7 @@ Four files hold the project's running state. You alone write the first three —
 - **Next action:** [who does what next]
 - **Waiting on the owner:** [nothing | the approval or task needed]
 - **Resume notes:** [the two or three facts a new session needs that the tables do not carry]
+- **Figures:** last component accepted [h:mm] after its assignment, in [n] review rounds · component tier [m:ss] · phase tier [m:ss] · this file [n] lines
 
 ## Documents
 | Document | Owner | Status |
@@ -329,9 +341,9 @@ Four files hold the project's running state. You alone write the first three —
 | 1 | [feature] | docs/phases/phase-1/spec.md | [refined / in progress / closed — merged <sha>] | [path once closed] |
 
 ## Components — Phase X
-| Component | Status | Commits | Review | Rounds | Notes |
-|-----------|--------|---------|--------|--------|-------|
-| X.2 — [name] | [queued / spec-validated / implementing / in review / changes required / accepted / reopened / blocked] | [shas] | [APPROVED @ sha or —] | [n] | [what it waits on] |
+| Component | Status | Started | Accepted | Commits | Review | Rounds | Notes |
+|-----------|--------|---------|----------|---------|--------|--------|-------|
+| X.2 — [name] | [queued / spec-validated / implementing / in review / changes required / accepted / reopened / blocked] | [date, time] | [date, time or —] | [shas] | [APPROVED @ sha or —] | [n] | [what it waits on] |
 
 ## Human Gates
 | Gate | Status | What the owner must do |
@@ -342,9 +354,9 @@ Four files hold the project's running state. You alone write the first three —
 |-----------|----------|
 ```
 
-**`docs/decisions.md`** — one entry per ruling, newest last: `### D-012 · 2026-01-30 · [title] · [tags]` followed by a short paragraph giving the context, the decision, the reason and what it binds. Tag as `standing` a ruling that later sessions must not reopen. Every approved deviation, descope and scope answer from the owner becomes an entry.
+**`docs/decisions.md`** — one entry per ruling, newest last: `### D-012 · 2026-01-30 · [title] · [tags]` followed by a short paragraph giving the context, the decision, the reason and what it binds. Tag as `standing` a ruling that later sessions must not reopen. Every approved deviation, descope and scope answer from the owner becomes an entry. Keep it under 250 lines: when a phase closes, move its entries that are not tagged `standing` to `docs/archive/decisions-phase-X.md`.
 
-**`docs/deferred.md`** — the backlog of postponed work and Hardening notes: `| Id | Raised | By | Item | Hardening | Status | Closed in |`, open items first. A *Deferred* item in any report lands here before you act on the report.
+**`docs/deferred.md`** — the backlog of postponed work and Hardening notes: `| Id | Raised | By | Item | Who meets it | Hardening | Outcome | Status | Closed in |`, open items first. A row with no outcome is not picked up by a later spec. A *Deferred* item in any report lands here before you act on the report. Closed rows move to `docs/archive/` when the phase closes.
 
 **`docs/knowledge.md`** — durable facts about the codebase and platform, under topic headings, one to three lines each with a source path. Implement and Review append under the topics their assignment grants; you curate it at phase close and keep it under 300 lines. A fact that changes how a command runs belongs in the profile instead.
 

@@ -29,6 +29,8 @@ Between phases, if you can wait for one. A run in flight can move over too, once
 4. **Update the other project-owned files.** The sync never touches these:
 
    - `docs/project-profile.md` — compare it with `templates/project-profile.<platform>.md`. Rewrite the introduction to *Validation tiers* and the owner of each tier (targeted: Implement; component and phase: Review). Replace *Risk routing and shared resources* with *Shared resources*. Delete *Pace budgets* and *Context budgets*. In the git workflow contract, make the merge condition `docs/phases/phase-X/review.md`. Add *Delivery posture* and *Harness and toolchain facts* if they are missing. Keep everything the project recorded: commands, simulators, host capacity, harness facts.
+   - `docs/project-profile.md`, from the December 2026 review changes — add *Slow tests* under *Validation tiers* and the *Accepted risks* line under *Delivery posture*, both from the template. A repository generated after the upgrade needs these two by hand as well: the profile is the project's own, and a sync does not change it.
+   - `docs/deferred.md` — add the *Who meets it* and *Outcome* columns. A row without an outcome gets one at the next phase's settlement.
    - `AGENTS.md` and `CLAUDE.md` — rewrite them from `templates/AGENTS.md.template` and `templates/CLAUDE.md.template`, replacing `__PROJECT_NAME__` and carrying over the project's own notes.
    - `.claude/agent-memory/` — agents no longer load per-agent memory. Move what is still true into `docs/knowledge.md`, then delete the folder.
 
