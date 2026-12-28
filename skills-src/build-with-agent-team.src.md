@@ -86,7 +86,8 @@ If the assistant you are running in cannot delegate, tell the owner which agent 
 ## Before Any Stage
 
 1. **Read the project.** `docs/project-profile.md` and the standards file it names, `docs/state.md`, Git status and recent log, then the documents the requested stage consumes. You read broadly at the start of a stage; the agents you delegate to do not. When the profile has a § Delivery mode, say in your first report which of this skill's rules it changes, and quote the parts an agent needs in its assignment.
-2. **Check the prerequisites.** When one is missing, report it (Status BLOCKED, the gap under *Problems / blockers*) and stop. In `full`, check again as each stage starts.
+2. **Read the machine.** `python3 scripts/machine.py` shows this computer against its limits and what other sessions hold or have booked; the session hook prints it at the start. Register a machine that has no register with `init`, and ask the owner to check its limits. `.github/instructions/machine.instructions.md` binds you and every agent you delegate to.
+3. **Check the prerequisites.** When one is missing, report it (Status BLOCKED, the gap under *Problems / blockers*) and stop. In `full`, check again as each stage starts.
 
    | Stage | Needs | When it is missing |
    |-------|-------|--------------------|
@@ -95,8 +96,8 @@ If the assistant you are running in cannot delegate, tell the owner which agent 
    | `refinement` | An approved `docs/brief.md` and `docs/solution-design.md`, and approved design documents when the product has a user interface | Run `planning` first |
    | `implementation` | An approved `docs/phase-plan.md`, and `docs/phases/phase-X/spec.md` with every component marked `spec-validated` | Run `refinement` first |
 
-3. **Open or refresh `docs/state.md`** (see *Records*).
-4. **Resume, do not redo.** When `docs/state.md` shows work in flight, continue from its *Now* section: read that component's spec heading, its record and the Git log, and pick up at the first gate that has not passed. Do not rewrite an approved document, repeat an approval the owner has given, or rerun a check whose commit is unchanged.
+4. **Open or refresh `docs/state.md`** (see *Records*).
+5. **Resume, do not redo.** When `docs/state.md` shows work in flight, continue from its *Now* section: read that component's spec heading, its record and the Git log, and pick up at the first gate that has not passed. Do not rewrite an approved document, repeat an approval the owner has given, or rerun a check whose commit is unchanged.
 
 A repository that used an earlier version of this workflow may still hold `docs/agent-team-state.md`, `docs/phase-progress.json` and flat `docs/phase-X-*.md` files. Treat them as history: read what you need to establish where the project stands, start `docs/state.md` from it, and leave the old files as they are.
 
@@ -238,7 +239,7 @@ Only when the profile's § Delivery mode allows it. While a component is in revi
 5. **Landed in order.** When its turn comes, the same Implement engagement rebases onto the phase branch, reruns the targeted tier and fast-forwards the phase branch. Review then verifies those commits like any other component's, one review at a time.
 6. **Removed** by you once the component is Accepted: `git worktree remove`, then delete the branch.
 
-Simulators, devices, ports and test data are still used by one agent at a time, whatever the number of worktrees.
+Simulators, devices, ports and test data are still used by one agent at a time, whatever the number of worktrees, and each is booked on the machine's calendar.
 
 ### Repairs
 
@@ -272,7 +273,7 @@ When the profile names a human validation channel — TestFlight on a device for
 **Next steps:** on approval I run the distribution command; the phase closes when you confirm
 ```
 
-- Run the distribution command exactly as the profile's § Distribution defines it, only after the owner approves, and once per approval.
+- Run the distribution command exactly as the profile's § Distribution defines it, only after the owner approves, and once per approval. It is a heavy run: book it.
 - The export step is the preflight of record. A failed export uploads nothing and consumes no build number: report it as a stop, not as a product failure, and get a fresh approval before another run.
 - Record the build number the lane reads back from the exported artifact or the TestFlight row, never one you computed.
 - A defect the owner finds goes through *Repairs* and the phase review again before a new distribution approval.
@@ -283,7 +284,7 @@ When the profile names a human validation channel — TestFlight on a device for
 2. In `docs/deferred.md`, close what the phase delivered. Every other row of the phase carries the outcome the owner settled. In `docs/knowledge.md`, merge duplicates and remove entries the phase made untrue.
 3. For a refactor project, update `docs/*-product-solution-doc-*.md` only when the phase changed the product's purpose, its architecture or a major integration; make targeted edits and add a changelog line.
 4. Bring `docs/state.md` to the next phase: this phase closed in the phase table, its component rows removed.
-5. Clear the phase's raw evidence: delete `.evidence/phase-X/` except the files that `review.md` and the component records cite, and remove any worktree left from *Writing Ahead*. It is this run's own raw output, so it needs no approval; nothing outside `.evidence/` is touched. Give the free disk space in the phase report.
+5. Clear the phase's raw evidence: delete `.evidence/phase-X/` except the files that `review.md` and the component records cite, and remove any worktree left from *Writing Ahead*. It is this run's own raw output, so it needs no approval; nothing outside `.evidence/` is touched. Give the free disk space in the phase report, from `python3 scripts/machine.py storage`.
 6. Commit the documentation, ask the owner to approve the merge, and merge the phase branch as the profile's git workflow contract says.
 
 **Stage gate**
@@ -309,6 +310,7 @@ You hold the team to its standards. Check each report as it arrives, and check a
 - **Standards.** The doctrines above are the test: working features before tests and polish; vertical slices, never layers; sizing by completeness, never by a count or a time box; error-handling polish and coverage breadth are Hardening notes, not defects; commands come from the profile, never from memory.
 - **Proportion.** `docs/project-profile.md` § Delivery posture says how much scrutiny the product warrants. A personal or local tool does not need multi-tenant, abuse, scale or compliance hardening, so findings of that kind are deferred; a public, paid or regulated product makes security, privacy and payment findings real. Push back in both directions. A risk the posture lists as accepted is never a blocker, in a review or at a gate.
 - **Pace and waste.** Question a report that advances nothing, a check rerun on an unchanged commit, a new agent started where an existing one could continue, an agent reading beyond its assignment, a second reader put in front of Review, and scope that grows from one report to the next. Judge pace by progress through the work, never by a count or an hour target. It is also measured: keep the *Figures* line and the Started and Accepted times in `docs/state.md` current. When a component takes more than three times the median of the phase's accepted components, say so in your next report, with what took the time. That is a tripwire, not a time box: nothing is cut to fit it. At the third in one phase, stop and ask the owner whether the sizing or the scrutiny is wrong.
+- **The machine.** A booking held with nothing running, a simulator left booted and a heavy run started unbooked each go back to the agent that left them.
 - **Coherence.** Documents agree with each other and with the code: names, paths, interfaces and decisions match, and every cross-reference resolves.
 - **Health.** An agent that repeats itself, forgets decisions or loses paths has exhausted its context. Ask it for a final report of what is done and what remains, then continue with a fresh engagement briefed from the files.
 - **Your own context.** The same signs in yourself, or a second summary of your context by the assistant, mean you finish the step in hand, bring `docs/state.md` current, commit, and end with a report whose *Next steps* give the command that resumes the stage. Where the assistant can start a session, start one successor in this repository on this branch, not in a worktree, with that command, and end at once. Where it can only propose one — a session that another session started usually cannot start a third — propose it and say that it waits for the owner. Never leave two coordinators running.

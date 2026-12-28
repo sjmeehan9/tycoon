@@ -31,7 +31,11 @@ OWNED = (
     ".github/workflows/template-sync.yml",
     "bootstrap.sh",
     "scripts/build-agents.py",
+    "scripts/machine.py",
     "scripts/template-cleanup.sh",
+    ".claude/settings.json",
+    ".codex/hooks.json",
+    ".github/hooks/*.json",
 )
 # Files that name retired things on purpose.
 EXEMPT = {"templates/retired-paths.txt", "supporting-files/UPGRADING.md"}
@@ -79,6 +83,9 @@ INVENTORIED = (
     "templates/ios/mcp.json",
     "templates/ios/project.yml",
     "templates/codex/*.toml",
+    ".claude/settings.json",
+    ".codex/hooks.json",
+    ".github/hooks/*.json",
 )
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 

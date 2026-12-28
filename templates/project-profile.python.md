@@ -54,6 +54,7 @@ Tier 1 and Tier 2 stay fast as the suite grows. A test that takes over 2 seconds
 
 - Components are built one at a time on the phase branch: Review accepts a component before the next one starts.
 - Mutable databases, browsers, fixed ports, local services and fixtures are used by one agent at a time: before starting one, check nothing else holds it.
+- Other projects' sessions share this machine. Book a slow suite, a browser run or a container as `heavy`, and a fixed port by its name, with `python3 scripts/machine.py`; `.github/instructions/machine.instructions.md` has the rules.
 - Once a phase spec is approved, agents do not pause for per-component plan approval. Pause only for a material spec change, conscious descope, new external authority, or a human gate named in this profile.
 
 ## Test frameworks

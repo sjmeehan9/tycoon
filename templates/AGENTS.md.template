@@ -7,6 +7,7 @@ Created from `project-template`. This file is the entry point for every coding a
 - **`docs/project-profile.md`** — the stack contract: platform, the targeted, component and phase validation tiers, test frameworks and the UI/E2E harness, shared resources, project layout, run instructions, git workflow, human tasks and delivery posture. Trust it over your own assumptions, and take every build, test and validation command from it.
 - **`.github/instructions/copilot.instructions.md`** — coding standards. The profile says which stack sections apply.
 - **`docs/state.md`** — where delivery stands, once the build pipeline has started.
+- **`python3 scripts/machine.py`** — this computer is shared with other agent sessions. Read what they hold before you start, book a simulator or a heavy run before you use one, and release it after. The rules are in `.github/instructions/machine.instructions.md`.
 
 ## How work is delivered
 
@@ -28,5 +29,5 @@ Delivery runs through one skill, `build-with-agent-team`, with the stages `plann
 ## Per assistant
 
 - **Claude Code:** start the pipeline with `/build-with-agent-team <stage>`.
-- **OpenAI Codex:** trust this repository on the first `codex` run, or `.codex/config.toml` and `.codex/agents/` will not load. Start the pipeline from `/skills`, or ask for `build-with-agent-team`.
+- **OpenAI Codex:** trust this repository on the first `codex` run, or `.codex/config.toml` and `.codex/agents/` will not load, and review its session hooks once with `/hooks`. Start the pipeline from `/skills`, or ask for `build-with-agent-team`.
 - **GitHub Copilot:** the skill loads from `.github/skills/` and the agents from `.github/agents/`. Ask for the `build-with-agent-team` skill, or pick an agent directly.

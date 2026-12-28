@@ -56,9 +56,9 @@ Tier 1 and Tier 2 stay fast as the suite grows. A test that takes over 2 seconds
 
 ### Shared resources
 
-- Components are built one at a time on the phase branch: Review accepts a component before the next one starts, so only one agent uses the simulator at a time.
-- **The simulator is claimed per boot.** Before any boot — including every `xcodebuild test`, which boots its destination, and any viewer attach — list the booted devices (`xcrun simctl list devices booted`) and poll the others to `(Shutdown)`; the maximum-booted limit in § Host capacity is a hard rule.
-- A gate also needs a **quiet host**: detach viewers after the boot, let the post-boot daemons settle, record a host snapshot (`uptime` load average, `sysctl vm.swapusage`, `df -h /`) with the evidence, and start only below the load threshold in § Host capacity.
+- Components are built one at a time on the phase branch: Review accepts a component before the next one starts, so only one agent of this project uses the simulator at a time.
+- **The simulator is booked per boot,** because other projects' sessions share it (`.github/instructions/machine.instructions.md`). Before any boot — including every `xcodebuild test`, which boots its destination, and any viewer attach — run `python3 scripts/machine.py book simulator <minutes>`, and boot only once it grants the time. When the run ends, shut the device down, poll it to `(Shutdown)` and release.
+- A gate also needs a **quiet host**: detach viewers after the boot, let the post-boot daemons settle, keep the reading `python3 scripts/machine.py` prints with the evidence, and start only while it shows the machine clear, and inside any stricter threshold in § Host capacity.
 - Once a phase spec is approved, agents do not pause for per-component plan approval. Pause only for a material spec change, conscious descope, new external authority, or a human gate named in this profile.
 
 ## Test frameworks
@@ -85,15 +85,11 @@ Tier 1 and Tier 2 stay fast as the suite grows. A test that takes over 2 seconds
 
 ## Host capacity
 
-Recorded at Stage 0 of the runbook; hard rules for every agent. Each simulator runtime is about 8 GB, and an Xcode update can add one.
+The machine's own facts and limits are in its register, shared by every project on it and set at Stage 0 of the runbook: RAM, the simulators booted at once, the free-disk floor, the memory and load limits. `python3 scripts/machine.py` prints them, and they are hard rules for every agent. Record here only what this project adds. Each simulator runtime is about 8 GB, and an Xcode update can add one.
 
 | Fact | Value |
 |---|---|
-| RAM | [record] GB |
-| Free disk when recorded | [record] GB |
-| **Maximum simulators booted at once** | [record — one on an 8 GB host] |
-| **Free-disk floor** (gates stop below it; the owner reclaims) | [record — 10–15 GB] |
-| Load-average threshold for starting a gate | [record] |
+| Thresholds stricter than the machine's, for this project's gates | [record — for example a lower load — or `none`] |
 | Reclaimable by the owner | npm cache, `DerivedData`, simulator devices that are not the project's, device support symbols |
 | Never deleted | the project's simulators and their runtime |
 

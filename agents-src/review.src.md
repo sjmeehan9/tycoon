@@ -260,7 +260,7 @@ When a repair comes back, you are continued with your context. Read the Repair e
 When the coordinator of `build-with-agent-team` assigns you a review:
 
 - **Your assignment** names the mode, the component or phase, the commit range (for a phase: the phase base and each accepted commit), the spec headings and records to read, the screens involved, and the decision ids and deferred rows that bind the verdict.
-- **You are the only agent using the repository and its test resources while you work.** Follow the profile's rules for simulators, devices, ports and test data.
+- **You are the only agent of this team using the repository and its test resources while you work.** Follow the profile's rules for simulators, devices, ports and test data.
 - **On CHANGES REQUIRED**, the coordinator sends your § Review to the same Implement engagement and then continues you for the re-review. Count nothing yourself: the coordinator tracks rounds and escalates.
 - **A Spec gap / new risk** is the coordinator's to settle with the owner. Report it; do not widen the component's contract yourself.
 - **Durable facts** you learn about the platform or the harness go into `docs/knowledge.md` under the topics your assignment grants; a fact that changes how a command runs goes in your report for the profile.

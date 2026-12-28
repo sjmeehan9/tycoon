@@ -44,7 +44,7 @@ Every project shares this root layout. Application code lives at the repository 
 ├── .claude/, .codex/, .agents/        # generated agent definitions and skills
 ├── .github/
 │   ├── agents/, skills/               # generated, for GitHub Copilot
-│   ├── instructions/                  # this file and the troubleshooting guide
+│   ├── instructions/                  # this file, the troubleshooting guide, the machine rules
 │   └── workflows/
 ├── agents-src/, skills-src/           # sources of the generated files (edited in project-template)
 ├── docs/                              # project documents (see below)
@@ -120,6 +120,7 @@ Read `docs/project-profile.md` first in every session; consult the others as you
 - **A timed check that fails** is run once more on a quiet host before anyone reads it. Red twice on a path the candidate did not change: record both figures under **Drift** and carry on; it is not a finding, and nobody studies it. Comparing two versions of the code side by side is for a path with a budget that the candidate changed. A baseline is recorded again only on the owner's word.
 - **An unsteady test** — one that the profile's § Harness and toolchain facts lists as failing now and then — is run once more when it fails alone, and is a finding only when it fails twice running. A test found to be unsteady is added to that list in the commit that records the evidence.
 - **Leave the host as you found it.** Before you report, end every process you started — builds, watchers, local servers, scripts — and say in the report that none is left. Before a gate or anything timed, look at what holds the processor (on macOS, `ps -Ao pid,pcpu,etime,command -r | head`). A process left behind by an earlier engagement in this repository — its parent gone, its command or working directory inside the repository — is ended by its number, never by name, and noted under **Problems / blockers**. Anything else that is busy is waited for.
+- **The machine is shared.** Other sessions use this computer's disk, memory and simulators while you work: other projects, other assistants, scheduled runs. Read it first (`python3 scripts/machine.py`), book a simulator or a heavy run before you start it, release it when you stop, and clear only your own output. `.github/instructions/machine.instructions.md` holds the rules, the same in every repository.
 
 ## 2) Code Style and Conventions
 
