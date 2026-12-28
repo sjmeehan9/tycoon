@@ -9,6 +9,9 @@ approval_policy = "on-request"
 
 [sandbox_workspace_write]
 network_access = true
+# scripts/machine.py keeps the register that every session on this computer shares outside the
+# workspace. Name the folder AGENT_MACHINE_HOME points to here if you move it.
+writable_roots = ["~/.agent-machine"]
 
 [agents]
 # The build-with-agent-team coordinator runs in the primary thread and delegates to the agents

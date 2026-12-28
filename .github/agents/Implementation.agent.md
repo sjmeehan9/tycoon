@@ -35,7 +35,7 @@ Every recorded run states the exact commands (taken from the profile), exit stat
 
 Use the profile's named fallback when a preferred tool cannot finish within its client timeout; if an earlier recorded duration already exceeds that timeout, do not launch the doomed attempt first.
 
-Simulators, device sessions, local servers on fixed ports and mutable test databases are used by one agent at a time. Before starting one, list what is already running and wait for it to stop; the profile's host limits (for example the maximum number of booted simulators) are hard rules. Where the profile names host thresholds (load, memory, disk), record a host snapshot with the evidence and start only below them.
+Other sessions share this machine. Simulators, device sessions, slow suites, large builds, fixed ports and mutable test databases have one holder at a time: book one with `python3 scripts/machine.py` before you start it and release it when you stop, as `.github/instructions/machine.instructions.md` says. Its limits and the profile's are hard rules. Keep the reading the script prints with the evidence.
 
 Components are built one at a time on the profile's phase branch: Review accepts a component before the next one starts.
 

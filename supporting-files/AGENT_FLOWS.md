@@ -136,6 +136,7 @@ A component's status in `docs/state.md` moves through: `queued` → `spec-valida
 - **Three validation tiers, one owner each.** Implement runs the targeted tier; Review runs the component tier once per component and the phase tier once per phase. A tier that passed is not rerun for an unchanged commit.
 - **A candidate is a commit.** Each role commits what it owns before it reports, and every verdict names the commit it examined. The worktree is clean between engagements.
 - **One component at a time**, on the phase branch. `main` changes only by an approved merge.
+- **One machine, many sessions.** Sessions from every project book the simulator and heavy runs on one calendar kept outside the repositories, and each clears only its own output. `scripts/machine.py` is the tool and `.github/instructions/machine.instructions.md` the rules.
 - **A project sets its own exceptions.** A *Delivery mode* section in `docs/project-profile.md` governs wherever it differs from this flow: roles that run, agent caps, components written ahead in worktrees, approvals the owner gives in advance.
 - **Features before polish.** Working end-to-end behaviour outranks test breadth and documentation; error-handling polish and coverage gaps are Hardening notes, never defects; nothing is sized to a count or a time box.
 - **Bounded review.** A review covers the spec and stops; a repair fixes what blocks and nothing else; everything else is settled once, before the phase review.

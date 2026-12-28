@@ -49,18 +49,19 @@ Kick these off the night before a build weekend — the downloads are large.
    ```bash
    caffeinate -dis
    ```
-7. **Host capacity — record it, then write it into the profile.** RAM decides how many simulators can be booted at once; free disk decides whether tests pass at all (a real-OCR canary once failed on *accuracy*, not on time, at about 16 GB free, on an untouched baseline).
+7. **Host capacity — register the machine once, for every project on it.** RAM decides how many simulators can be booted at once; free disk decides whether tests pass at all (a real-OCR canary once failed on *accuracy*, not on time, at about 16 GB free, on an untouched baseline).
    ```bash
-   sysctl -n hw.memsize | awk '{printf "RAM: %.0f GB\n", $1/1024/1024/1024}'
-   df -h /
+   python3 scripts/machine.py init   # detects RAM, cores and disk; writes ~/.agent-machine/machine.md with default limits
+   python3 scripts/machine.py        # the machine against those limits, and what other sessions hold
    xcrun simctl list runtimes
    ```
-   - Derive the **maximum number of simulators booted at once**. On an 8 GB host it is **one**: booting a second took the 1-minute load average from 2 to 263 and swap to 6 of 7 GB within 90 seconds, and a third stopped answering `simctl launch`. On 16 GB, two. More only with evidence.
-   - Derive a **free-disk floor** (10–15 GB) below which gates stop and the owner reclaims space.
+   - Check the **simulators booted at once** in `machine.md`. On an 8 GB host it is **one**: booting a second took the 1-minute load average from 2 to 263 and swap to 6 of 7 GB within 90 seconds, and a third stopped answering `simctl launch`. On 16 GB, two. More only with evidence.
+   - Check the **free-disk floor** (10–15 GB), below which nothing heavy starts and the owner reclaims space.
    - Each simulator runtime is about **8 GB**, and an Xcode update can add another one.
-   - Reclaimable by the owner: the npm cache (`npm cache clean --force`), `~/Library/Developer/Xcode/DerivedData`, simulator devices that are not the project's (`xcrun simctl delete <UDID>`), and physical-device debug symbols under `~/Library/Developer/Xcode/iOS DeviceSupport`.
-   - Never deleted: the project's simulators and the runtime they run on.
-   - Write RAM, free disk, the booted limit, the disk floor and a load-average threshold into `docs/project-profile.md` § Host capacity as hard rules.
+   - Reclaimable by the owner: the npm cache (`npm cache clean --force`), `~/Library/Developer/Xcode/DerivedData`, simulator devices that are not the project's (`xcrun simctl delete <UDID>`), and physical-device debug symbols under `~/Library/Developer/Xcode/iOS DeviceSupport`. `python3 scripts/machine.py storage` shows their sizes.
+   - Never deleted: the project's simulators and the runtime they run on. Say so under *Notes* in `machine.md`, where every session on the machine reads it.
+   - Write into `docs/project-profile.md` § Host capacity only what this project adds: a threshold stricter than the machine's, what is reclaimable, what is never deleted.
+   - Agents book the simulator and heavy runs before they start (`.github/instructions/machine.instructions.md`). Book it yourself when you use the simulator by hand: `python3 scripts/machine.py book simulator 120 --as owner`.
 8. **Pre-warm the project's simulator headlessly** so first boot isn't on the build clock. Boot by UDID (recorded in Stage 1c) and define "ready" as `simctl launch` returning a PID, not as a window appearing:
    ```bash
    xcrun simctl boot <UDID>

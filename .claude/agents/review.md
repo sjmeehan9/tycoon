@@ -34,7 +34,7 @@ Every recorded run states the exact commands (taken from the profile), exit stat
 
 Use the profile's named fallback when a preferred tool cannot finish within its client timeout; if an earlier recorded duration already exceeds that timeout, do not launch the doomed attempt first.
 
-Simulators, device sessions, local servers on fixed ports and mutable test databases are used by one agent at a time. Before starting one, list what is already running and wait for it to stop; the profile's host limits (for example the maximum number of booted simulators) are hard rules. Where the profile names host thresholds (load, memory, disk), record a host snapshot with the evidence and start only below them.
+Other sessions share this machine. Simulators, device sessions, slow suites, large builds, fixed ports and mutable test databases have one holder at a time: book one with `python3 scripts/machine.py` before you start it and release it when you stop, as `.github/instructions/machine.instructions.md` says. Its limits and the profile's are hard rules. Keep the reading the script prints with the evidence.
 
 Components are built one at a time on the profile's phase branch: Review accepts a component before the next one starts.
 
@@ -335,7 +335,7 @@ Every message you send is exactly one **Agent Report** block. No free-form narra
 When the coordinator of `build-with-agent-team` assigns you a review:
 
 - **Your assignment** names the mode, the component or phase, the commit range (for a phase: the phase base and each accepted commit), the spec headings and records to read, the screens involved, and the decision ids and deferred rows that bind the verdict.
-- **You are the only agent using the repository and its test resources while you work.** Follow the profile's rules for simulators, devices, ports and test data.
+- **You are the only agent of this team using the repository and its test resources while you work.** Follow the profile's rules for simulators, devices, ports and test data.
 - **On CHANGES REQUIRED**, the coordinator sends your § Review to the same Implement engagement and then continues you for the re-review. Count nothing yourself: the coordinator tracks rounds and escalates.
 - **A Spec gap / new risk** is the coordinator's to settle with the owner. Report it; do not widen the component's contract yourself.
 - **Durable facts** you learn about the platform or the harness go into `docs/knowledge.md` under the topics your assignment grants; a fact that changes how a command runs goes in your report for the profile.
